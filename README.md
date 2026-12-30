@@ -1,0 +1,99 @@
+# AudioQuest
+
+AudioQuest is a research prototype for compositional text-to-audio retrieval. The project studies queries whose relevance depends on event identity, temporal relations, duration, negation and repeated-event binding rather than category similarity alone.
+
+The normative research specification is [RRD v1.0](docs/RRD.pdf). The current repository checkpoint contains the completed Phase 1 acquisition/validation work, Phase 2 pilot generation and deterministic semantics, the Phase 2B human-review application, and Phase 2C automated benchmark validation.
+
+## Current status
+
+The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and Phase 3 has not started. The proposed CLAP retrieval, TCSP parser, SC-P-TSAG inference and SES/ranking algorithms are not implemented in this repository.
+
+Current pilot statistics:
+
+- 200 ten-second AudioQuest-Comp clips.
+- 40 clips each for ordering, overlap, duration, negation and mixed/binding reasoning.
+- 600 grouped query-family records: original, paraphrase and counterfactual variants.
+- 120,000 provisional qrels generated with the RRD reference semantics.
+- Global source-group split: 100 development, 40 calibration, 20 validation and 40 test clips.
+- Phase 2C full deterministic validation: 200/200 clips, 470 event instances, 600/600 logical forms and 120,000/120,000 qrels checked.
+
+## Methodology
+
+1. Acquire and validate ESC-50 and the available DESED material locally. Missing DESED source audio is reported; it is never fabricated and exact DCASE20 reproduction is not claimed.
+2. Audit source-specific licenses and retain only approved source recordings for pilot composition. The generated pilot uses the ten-class DESED ontology; ESC-50 is an auxiliary reference and is not silently merged into DESED classes.
+3. Assign global source groups to development/calibration/validation/test before composition using the 50/20/10/20 RRD target.
+4. Generate deterministic 16 kHz mono PCM WAV mixtures from seeded recipes using the approved NumPy/SciPy Scaper-equivalent pipeline.
+5. Store structured event instances, provenance, licenses, recipes, query families and provisional qrels locally. RRD R07 semantics use strict `BEFORE`, `AFTER`, `OVERLAP` and `LONGER`, plus `PRESENT`, `ABSENT`, explicit distinctness and shared-event variable binding.
+6. Review audio and query records independently with two human reviewers and adjudication. Machine validation is advisory and cannot create human judgments or freeze the benchmark.
+
+## Architecture
+
+```text
+datasets/              local-only raw, generated and review artifacts
+configs/               deterministic pilot configuration
+scripts/               source inventory, pilot generation and validation
+schemas/               versioned Phase 2 and Phase 2C machine schemas
+review/                SQLite backend for independent review/adjudication
+streamlit_app.py       local review dashboard
+tests/                 semantics, review and validation regression tests
+docs/                  RRD, dataset card, phase reports and artifact policy
+```
+
+Phase 2C produces separate machine-only records under the ignored `datasets/metadata/phase2c_full/` directory, including the full automated report, proposed paraphrase corrections, split-safe qrel views and a blinded human-review queue. Detailed qrels, query files, annotations and review databases are intentionally not published.
+
+## Installation
+
+Python 3.11+ is recommended.
+
+```powershell
+git clone https://github.com/Ranjith-7777/AudioQuest.git
+cd AudioQuest
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The repository does not download datasets automatically. Obtain ESC-50 and DESED from their official sources, place them under the local paths documented in [DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md), and review the license terms before use. Do not commit the downloads or extracted audio.
+
+## Reproduction commands
+
+Run the automated tests:
+
+```powershell
+python -m pytest -q tests
+```
+
+Rebuild the local Phase 2 source manifest and pilot:
+
+```powershell
+python scripts\phase2_generate_pilot.py build-manifest --config configs\phase2_pilot.json
+python scripts\phase2_generate_pilot.py generate --config configs\phase2_pilot.json
+python scripts\phase2_validate.py
+```
+
+Run full deterministic Phase 2C validation locally:
+
+```powershell
+python scripts\phase2c_validate.py --clips 200
+```
+
+Launch the local human-review dashboard:
+
+```powershell
+python -m streamlit run streamlit_app.py
+```
+
+Initial human judgments are intentionally blinded from machine recommendations. Do not expose the test holdout to development or calibration; use the generated split-safe qrel view only for approved tuning work.
+
+## Research roadmap
+
+- Phase 1 — dataset acquisition, license audit and validation: completed with documented source-availability limitations.
+- Phase 2A — pilot generation, schemas, deterministic logical semantics and provisional qrels: completed.
+- Phase 2B — independent human review, adjudication and benchmark freezing gates: dashboard implemented; human review pending.
+- Phase 2C — deterministic automated validation and AI-assisted audit scaffolding: automated validation completed; no pretrained inference was run.
+- Phase 3 — model implementation and evaluation: not started.
+
+## License and data notice
+
+AudioQuest source code and documentation are provided for research use. Dataset materials remain governed by their original licenses. See [REPOSITORY_ARTIFACT_POLICY.md](docs/REPOSITORY_ARTIFACT_POLICY.md), [DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md) and [DATASET_CARD.md](docs/DATASET_CARD.md) before obtaining or redistributing any data.

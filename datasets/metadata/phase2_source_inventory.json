@@ -1,0 +1,199 @@
+{
+  "project": "AudioQuest",
+  "phase": "Phase 2 - Dataset Engineering",
+  "status": "APPROVED_FOR_PHASE2_GENERATION_PENDING_HUMAN_REVIEW",
+  "rrd_audit": {
+    "required_document": "RRD v1.0",
+    "found_in_audioquest_tree": true,
+    "path": "docs/RRD.pdf",
+    "pages": 25,
+    "read_completely": true,
+    "rendered_and_visually_checked": true,
+    "normative_sections": ["R05", "R07", "R10", "R11", "R12", "D01", "D02", "D03", "D04", "D05", "D06"],
+    "searched_project_root": "D:/Ranjith/Amrita/SEM_6/NLP/Project/AudioQuest",
+    "searched_project_parent": "D:/Ranjith/Amrita/SEM_6/NLP/Project",
+    "candidate_document": {
+      "path": "D:/Ranjith/Amrita/SEM_6/NLP/Project/Base.pdf",
+      "title": "ReasonAudio: A Benchmark for Evaluating Reasoning Beyond Matching in Text-Audio Retrieval",
+      "pages": 5,
+      "role": "reference paper, not an RRD; it does not define the project-specific R07, R10-R12, or D01-D06 text"
+    }
+  },
+  "source_inventory": {
+    "ESC-50": {
+      "path": "datasets/raw/ESC-50-master",
+      "source_url": "https://github.com/karoldvl/ESC-50/",
+      "license": "CC BY-NC 3.0 for the dataset as a whole; individual clip attribution is in LICENSE",
+      "wav_files": 2000,
+      "categories": 50,
+      "source_recording_ids": 1524,
+      "source_group_size_distribution": {
+        "one_clip": 1205,
+        "two_clips": 230,
+        "three_clips": 51,
+        "four_clips": 23,
+        "five_clips": 8,
+        "six_clips": 2,
+        "seven_clips": 2,
+        "eight_clips": 3
+      },
+      "candidate_use": "reference or manually audited auxiliary source only; clip-level labels do not supply exact audible event intervals"
+    },
+    "DESED_synthetic": {
+      "path": "datasets/raw/DESED_synth_soundbank",
+      "source_url": "https://zenodo.org/records/6026841",
+      "license_tables": [
+        "datasets/raw/DESED_synth_soundbank/license_training.tsv",
+        "datasets/raw/DESED_synth_soundbank/license_eval.tsv"
+      ],
+      "target_classes": [
+        "Alarm_bell_ringing",
+        "Blender",
+        "Cat",
+        "Dishes",
+        "Dog",
+        "Electric_shaver_toothbrush",
+        "Frying",
+        "Running_water",
+        "Speech",
+        "Vacuum_cleaner"
+      ],
+      "available_audio": {
+        "train_foreground_wav": 1009,
+        "eval_foreground_wav": 314,
+        "eval_foreground_on_off_wav": 306,
+        "eval_foreground_short_wav": 208,
+        "eval_background_long_wav": 42,
+        "eval_musan_background_wav": 12,
+        "eval_youtube_background_wav": 5,
+        "train_background_wav": 0,
+        "validation_soundbank_wav": 0
+      },
+      "license_audit": {
+        "training_rows": 1009,
+        "training_license_counts": {
+          "CC0": 377,
+          "CC_BY_3.0": 460,
+          "CC_BY_NC_3.0": 126,
+          "CC_Sampling_Plus_1.0": 46
+        },
+        "eval_rows": 887,
+        "eval_dataset_counts": {
+          "freesound": 870,
+          "musan": 12,
+          "youtube": 5
+        },
+        "eval_freesound_license_counts": {
+          "CC0": 339,
+          "CC_BY_3.0": 355,
+          "CC_BY_NC_3.0": 171,
+          "CC_Sampling_Plus_1.0": 17
+        },
+        "license_path_match": "all 1009 training rows and all 887 eval rows map to extracted files after normalizing the eval foreground1 alias to foreground_on_off"
+      }
+    }
+  },
+  "cross_dataset_duplication_audit": {
+    "esc_unique_src_file_ids": 1524,
+    "desed_unique_license_ids": 721,
+    "numeric_freesound_id_intersection": 42,
+    "policy": "Use a global source key and keep intersecting ESC/DESED source IDs in one split; the provisional Comp pilot excludes the intersecting ESC clips instead of relying on numeric identity alone."
+  },
+  "provisional_source_policy": {
+    "status": "ACCEPTED_FOR_PILOT_SCOPE",
+    "include": [
+      "DESED Freesound CC0 and CC BY 3.0 foreground recordings",
+      "DESED MUSAN background recordings marked CC0",
+      "DESED Freesound CC0 and CC BY 3.0 background_long recordings"
+    ],
+    "excluded_for_current_pilot": [
+      "CC BY-NC 3.0 recordings",
+      "CC Sampling+ 1.0 recordings",
+      "YouTube background recordings",
+      "ESC-50 recordings in the Comp corpus because their labels do not establish exact event boundaries"
+    ],
+    "eligible_inventory_audit": {
+      "eligible_audio_rows_under_policy": 1424,
+      "eligible_global_source_groups": 563,
+      "eligible_foreground_source_groups": 551,
+      "eligible_background_source_groups": 48,
+      "groups_with_both_foreground_and_background_roles": 36,
+      "groups_with_multiple_DESED_variants": 142,
+      "manual_interval_audit_required": true
+    }
+  },
+  "provisional_ontology": {
+    "status": "ACCEPTED_FOR_PILOT_SCOPE",
+    "canonical_event_classes": "The 10 DESED target classes listed above; no automatic ESC-50-to-DESED class merges.",
+    "variant_handling": "Collapse _nOn, _nOff, _nOn_nOff, foreground_on_off, and foreground_short into the canonical class while retaining source_variant in provenance.",
+    "background_handling": "Represent background source, background role, and manually audited incidental events separately from the 10 target classes.",
+    "unsupported_automatic_mappings": [
+      "ESC-50 church_bells to DESED Alarm_bell_ringing",
+      "ESC-50 pouring_water or water_drops to DESED Running_water",
+      "ESC-50 brushing_teeth to DESED Electric_shaver_toothbrush",
+      "Any other semantic class merge without an interval-level listening audit"
+    ]
+  },
+  "provisional_split_policy": {
+    "status": "ACCEPTED_FOR_PILOT_SCOPE",
+    "unit": "global source group, including same-ID derivatives, variants, and cross-dataset duplicates",
+    "requested_proportions": {
+      "development": 0.5,
+      "calibration": 0.2,
+      "validation": 0.1,
+      "test": 0.2
+    },
+    "algorithm": "deterministic seeded stratified assignment of source groups before composition; exact integer rounding and stratification fields require RRD confirmation",
+    "leakage_checks": [
+      "source ID overlap",
+      "derived filename/source family overlap",
+      "ESC-50 src_file versus DESED license id overlap",
+      "query-family and paraphrase-family overlap for AudioQuest-Sem"
+    ]
+  },
+  "pilot_generation": {
+    "status": "GENERATED_PENDING_MANDATORY_HUMAN_REVIEW",
+    "comp_clips": 200,
+    "comp_category_counts": {
+      "order": 40,
+      "overlap": 40,
+      "duration": 40,
+      "negation": 40,
+      "mixed_binding": 40
+    },
+    "clip_split_counts": {
+      "development": 100,
+      "calibration": 40,
+      "validation": 20,
+      "test": 40
+    },
+    "sem_query_families": 200,
+    "sem_queries": 600,
+    "provisional_qrels": 120000,
+    "human_reviewed_clips": 0,
+    "final_validation_blocked_until_human_review": true
+  },
+  "rrd_reconciliation": {
+    "agreed_decisions_consistent": true,
+    "gate_approval_status": {
+      "D01": "EXPLICITLY_DEFERRED_TO_INFERENCE_AND_CALIBRATION",
+      "D02": "EXPLICITLY_DEFERRED_TO_BASELINE_DEVELOPMENT_AND_CALIBRATION",
+      "D03": "APPROVED_AUDIOQUEST_PHASE2_SCHEMA_V1",
+      "D04": "EXPLICITLY_DEFERRED_LEARNED_COMPONENTS_EXCLUDED",
+      "D05": "PARTIALLY_APPROVED_10_CLASS_ONTOLOGY_ESC50_ONLY_IF_VALIDATED",
+      "D06": "APPROVED_TWO_REVIEWERS_ADJUDICATION_AND_10000_FAMILY_BOOTSTRAP"
+    },
+    "agreed_decisions": [
+      "source-specific license allowlist and attribution audit",
+      "10-class DESED ontology",
+      "ESC-50 supplementary only after audible interval validation",
+      "global source-group splitting before composition",
+      "50/20/10/20 development/calibration/validation/test target",
+      "R07 strict semantics, shared-event binding and distinctness",
+      "counterfactual relevance evaluated rather than assumed negative",
+      "no fabricated missing DESED sources or exact DCASE20 claim"
+    ],
+    "mandatory_gates_pending_explicit_approval": [],
+    "generation_status": "AUTHORIZED; final validation remains pending two independent human reviews and adjudication"
+  }
+}

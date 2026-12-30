@@ -1,0 +1,41 @@
+{
+  "schema_version": "audioquest.phase2.schema.v1",
+  "seed": 20260117,
+  "sample_rate": 16000,
+  "channels": 1,
+  "clip_duration_seconds": 10.0,
+  "reasoning_counts": {
+    "order": 40,
+    "overlap": 40,
+    "duration": 40,
+    "negation": 40,
+    "mixed_binding": 40
+  },
+  "split_proportions": {
+    "development": 0.5,
+    "calibration": 0.2,
+    "validation": 0.1,
+    "test": 0.2
+  },
+  "split_clip_counts": {
+    "development": 100,
+    "calibration": 40,
+    "validation": 20,
+    "test": 40
+  },
+  "noise_snr_db": [20.0, 10.0, 5.0, 0.0],
+  "generator": {
+    "method": "deterministic_scaper_equivalent_numpy_scipy",
+    "version": "phase2-pilot-1.0",
+    "output_format": "mono_pcm16_wav",
+    "ground_truth_only": true,
+    "detector_or_model_execution": false
+  },
+  "query": {
+    "logical_form_schema": "audioquest.logical_form.v1",
+    "operators": ["PRESENT", "ABSENT", "BEFORE", "AFTER", "OVERLAP", "LONGER"],
+    "max_positive_variables": 4,
+    "counterfactual_relevance_is_evaluated": true,
+    "paraphrase_families_grouped_before_split": true
+  }
+}

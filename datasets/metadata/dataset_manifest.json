@@ -1,0 +1,153 @@
+{
+  "project": "AudioQuest",
+  "phase": "Phase 1 - Dataset Acquisition and Validation",
+  "rrd": "RRD v1.0",
+  "generated_at": "2026-12-29T19:09:17+05:30",
+  "sources": {
+    "ESC-50": {
+      "source_url": "https://github.com/karoldvl/ESC-50/",
+      "dataset_doi": "https://dx.doi.org/10.7910/DVN/YDEPUT",
+      "version": "Repository master archive present in workspace; commit not recorded",
+      "license": "Creative Commons Attribution-NonCommercial 3.0 for the dataset as a whole; ESC-10 subset is CC BY 3.0",
+      "raw_archive": {
+        "path": "datasets/raw/ESC-50.zip",
+        "bytes": 645695005,
+        "md5": "629e8e9ebc1592bcceb06da6bec40275",
+        "zip_integrity": "passed",
+        "zip_entries": 2017,
+        "zip_wav_entries": 2000
+      },
+      "extracted": {
+        "path": "datasets/raw/ESC-50-master",
+        "wav_files": 2000,
+        "metadata_csv": "datasets/raw/ESC-50-master/meta/esc50.csv",
+        "metadata_rows": 2000,
+        "categories": 50,
+        "folds": 5,
+        "clips_per_fold": 400,
+        "clips_per_category": 40,
+        "audio_read_errors": 0,
+        "audio_format": "mono, 16-bit PCM WAV, 44.1 kHz",
+        "duration_seconds": {
+          "min": 5.0,
+          "max": 5.0
+        },
+        "metadata_consistency": "passed: no missing, extra, duplicate, or malformed CSV/audio entries"
+      },
+      "validation": "passed"
+    },
+    "DESED_synthetic": {
+      "source_url": "https://zenodo.org/records/6026841",
+      "doi": "https://doi.org/10.5281/zenodo.6026841",
+      "version": "Zenodo record v4.0",
+      "published": "2020-03-07",
+      "record_license": "Creative Commons Attribution 4.0 International; extracted soundbank also contains per-file attribution/license TSVs",
+      "required_files": [
+        {
+          "name": "DESED_synth_soundbank.tar.gz",
+          "path": "datasets/raw/DESED_synth_soundbank.tar.gz",
+          "bytes": 2422047310,
+          "md5": "03b51e3506ae28157a26101748045e90",
+          "download": "resumed from the existing 443687885-byte partial via HTTP ranges; final size and MD5 passed"
+        },
+        {
+          "name": "DESED_synth_dcase20_train_val_jams.tar.gz",
+          "path": "datasets/raw/DESED_synth_dcase20_train_val_jams.tar.gz",
+          "bytes": 1154751,
+          "md5": "01f2ba4e33c82006d8e407b75f103fe7"
+        },
+        {
+          "name": "meta_infos_2021.tar.gz",
+          "path": "datasets/raw/meta_infos_2021.tar.gz",
+          "bytes": 26923,
+          "md5": "0311edb13757e1e26112c62588ba9aec"
+        },
+        {
+          "name": "soundbank_validation.tsv",
+          "path": "datasets/raw/soundbank_validation.tsv",
+          "bytes": 25859,
+          "md5": "2eba5a6fe230baecc1803dab526a77a5",
+          "non_header_entries": 398
+        }
+      ],
+      "extracted": {
+        "soundbank_path": "datasets/raw/DESED_synth_soundbank",
+        "soundbank_wav_files": 1896,
+        "soundbank_wav_bytes": 4145899202,
+        "soundbank_audio_read_errors": 0,
+        "soundbank_audio_formats": {
+          "mono_16bit_16000Hz": 12,
+          "mono_16bit_44100Hz": 1879,
+          "stereo_16bit_44100Hz": 5
+        },
+        "soundbank_duration_seconds": {
+          "min": 0.0548526077,
+          "median": 1.0494557823,
+          "max": 4122.8422675737
+        },
+        "soundbank_split_counts": {
+          "audio/train/soundbank/foreground": 1009,
+          "audio/eval/soundbank/background": 17,
+          "audio/eval/soundbank/background_long": 42,
+          "audio/eval/soundbank/foreground": 314,
+          "audio/eval/soundbank/foreground_on_off": 306,
+          "audio/eval/soundbank/foreground_short": 208
+        },
+        "jams_path": "datasets/annotations/DESED_synth_dcase20_train_val_jams",
+        "jams_files": 2836,
+        "jams_train_files": 2576,
+        "jams_validation_files": 260,
+        "jams_parse_errors": 0,
+        "jams_duration_seconds": 10.0,
+        "jams_event_rows": 11583,
+        "jams_event_labels": 16,
+        "meta_infos_path": "datasets/metadata/meta_infos_2021",
+        "meta_infos_files": [
+          "event_cooc.tsv",
+          "mid_to_class_name.tsv",
+          "non_target_classes.tsv",
+          "target_nb.tsv"
+        ],
+        "target_classes": [
+          "Alarm_bell_ringing",
+          "Blender",
+          "Cat",
+          "Dishes",
+          "Dog",
+          "Electric_shaver_toothbrush",
+          "Frying",
+          "Running_water",
+          "Speech",
+          "Vacuum_cleaner"
+        ]
+      },
+      "validation_scope": {
+        "archive_checksum": "passed",
+        "required_archive_extraction": "passed",
+        "soundbank_validation_literal_paths_present": 0,
+        "soundbank_validation_paths_mapped_to_train_foreground": 100,
+        "soundbank_validation_paths_missing_as_train_background": 298,
+        "jams_source_refs": 11583,
+        "jams_unique_source_refs": 2838,
+        "jams_missing_source_ref_events": 3577,
+        "jams_unique_missing_source_refs": 1935,
+        "limitation": "The official soundbank extraction contains audio/train foreground and audio/eval assets, but no audio/train/background or audio/validation tree. The supplied validation TSV and DCASE20 JAMS therefore reference source files not included in this Zenodo soundbank package. This is reported as a source-availability/layout limitation, not an archive corruption finding."
+      },
+      "validation": "archive and included files passed; exact DCASE20 mixture regeneration is blocked by the missing source audio noted above"
+    }
+  },
+  "storage": {
+    "drive": "D:",
+    "free_gb_after_validation": 87.26,
+    "raw_archive_bytes_known": 3068949848,
+    "temporary_range_staging_bytes": 1836781185,
+    "temporary_range_staging_path": "datasets/raw/.desed_parts/",
+    "gitignore": ".gitignore excludes raw, processed, and annotation datasets while retaining datasets/metadata/dataset_manifest.json"
+  },
+  "pilot_readiness": {
+    "status": "READY_WITH_SCOPE",
+    "ready_for": "A 200-clip pilot using validated ESC-50 clips and/or newly synthesized clips from the available DESED foreground/evaluation assets",
+    "not_ready_for": "Bit-for-bit reproduction of all archived DCASE20 train/validation mixtures without obtaining the missing licensed background and validation source audio",
+    "phase_2_started": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "audioquest.phase2.schema.v1",
+  "validation_type": "phase2_automated_ground_truth_validation",
+  "normative_reference": "docs/RRD.pdf",
+  "status": "PASS_AUTOMATED_PENDING_HUMAN_REVIEW",
+  "automated_validation": {
+    "errors": [],
+    "warnings": [
+      "mandatory human review is incomplete; qrels remain provisional"
+    ],
+    "audio_count": 200,
+    "query_count": 600,
+    "qrel_count": 120000,
+    "qrels_recomputed": 120000,
+    "counterfactual_qrels": 40000,
+    "category_counts": {
+      "order": 40,
+      "overlap": 40,
+      "duration": 40,
+      "negation": 40,
+      "mixed_binding": 40
+    },
+    "split_counts": {
+      "development": 100,
+      "calibration": 40,
+      "validation": 20,
+      "test": 40
+    },
+    "source_groups_seen": 216,
+    "semantic_edge_tests": {
+      "strict_before_touching_false": true,
+      "strict_overlap_touching_false": true,
+      "equal_duration_longer_false": true,
+      "strict_longer_true": true
+    },
+    "schema_round_trip": "JSON/JSONL records loaded successfully and re-serialized by the shared helpers",
+    "json_schema": {
+      "path": "schemas/audioquest_phase2_v1.schema.json",
+      "errors": [],
+      "status": "pass"
+    }
+  },
+  "human_review": {
+    "rubric": "docs/HUMAN_REVIEW_RUBRIC.md",
+    "required_reviewers_per_clip": 2,
+    "reviewed_clip_count": 0,
+    "review_records_present": 0,
+    "complete": false,
+    "final_validation_blocked_until_complete": true
+  },
+  "deviations": [
+    "ESC-50 mappings were not admitted to the generated pilot because interval-level validation was not complete.",
+    "Qrels are deterministic provisional judgments from composition annotations, not final human-verified qrels."
+  ]
+}

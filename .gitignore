@@ -1,0 +1,69 @@
+# AudioQuest publication boundary: local data and operational state stay out of Git.
+
+# Raw downloads, extracted source audio, generated WAVs, and annotations.
+/datasets/raw/
+/datasets/processed/
+/datasets/annotations/
+/datasets/metadata/*
+
+# Explicitly shareable, aggregated metadata only.
+!/datasets/metadata/dataset_manifest.json
+!/datasets/metadata/phase2_source_inventory.json
+!/datasets/metadata/phase2_validation_report.json
+
+# Keep all query/qrel/review/AI-validation records local, including held-out test data.
+/datasets/metadata/phase2_query_manifest.json
+/datasets/metadata/phase2_source_manifest.json
+/datasets/metadata/phase2_review.sqlite3
+/datasets/metadata/meta_infos_2021/
+/datasets/metadata/phase2c_poc/
+/datasets/metadata/phase2c_full/
+
+# Local scratch, caches and Python build artifacts.
+/.validation_tmp/
+/tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local tooling state.
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Model checkpoints and experiment outputs.
+/models/
+/checkpoints/
+*.ckpt
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.onnx
+
+# Archives and audio/video generated locally.
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.wav
+*.flac
+*.mp3
+*.mp4
+
+# Credentials and secrets.
+*.pem
+*.key
+*credentials*
+*secret*
+*.token
+*.sqlite3
+*.db

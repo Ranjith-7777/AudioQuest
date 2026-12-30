@@ -1,0 +1,201 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_phase2_v1.schema.json",
+  "title": "AudioQuest Phase 2 v1 machine-readable record schemas",
+  "description": "Versioned ground-truth, provenance, query, logical-form, qrel and review-queue contracts. Model predictions are intentionally excluded.",
+  "definitions": {
+    "license": {
+      "type": "object",
+      "required": ["code", "url", "creator", "attribution"],
+      "properties": {
+        "code": {"type": "string", "enum": ["CC0", "CC_BY_3.0"]},
+        "url": {"type": "string"},
+        "creator": {"type": "string"},
+        "attribution": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "event_instance": {
+      "type": "object",
+      "required": [
+        "event_id", "event_class", "start_seconds", "end_seconds",
+        "source_recording_id", "source_group_id", "source_path",
+        "source_interval", "license", "interval_verification"
+      ],
+      "properties": {
+        "event_id": {"type": "string", "minLength": 1},
+        "event_class": {"type": "string"},
+        "start_seconds": {"type": "number", "minimum": 0, "exclusiveMaximum": 10},
+        "end_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 10},
+        "source_recording_id": {"type": "string"},
+        "source_group_id": {"type": "string"},
+        "source_path": {"type": "string"},
+        "source_dataset": {"type": "string"},
+        "source_id": {"type": "string"},
+        "source_variant": {"type": "string"},
+        "source_interval": {
+          "type": "object",
+          "required": ["start_seconds", "end_seconds", "original_duration_seconds"],
+          "properties": {
+            "start_seconds": {"type": "number", "minimum": 0},
+            "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+            "original_duration_seconds": {"type": "number", "exclusiveMinimum": 0}
+          },
+          "additionalProperties": true
+        },
+        "license": {"$ref": "#/definitions/license"},
+        "interval_verification": {
+          "type": "object",
+          "required": ["status", "candidate_basis", "human_review_records"],
+          "properties": {
+            "status": {"type": "string"},
+            "candidate_basis": {"type": "string"},
+            "human_review_records": {"type": "array"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "generation_recipe": {
+      "type": "object",
+      "required": ["recipe_id", "generator", "generator_version", "seed", "noise_snr_db", "source_groups"],
+      "properties": {
+        "recipe_id": {"type": "string"},
+        "generator": {"type": "string"},
+        "generator_version": {"type": "string"},
+        "seed": {"type": "integer"},
+        "background": {"type": ["object", "null"]},
+        "noise_snr_db": {"type": "number"},
+        "noise_seed": {"type": "integer"},
+        "peak_scale": {"type": "number", "exclusiveMinimum": 0},
+        "source_groups": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "audio_clip": {
+      "type": "object",
+      "required": [
+        "schema_version", "audio_id", "split", "duration_seconds", "sample_rate",
+        "channels", "audio_path", "audio_sha256", "reasoning_category",
+        "composition", "events", "ground_truth_status", "human_review_status"
+      ],
+      "properties": {
+        "schema_version": {"const": "audioquest.phase2.schema.v1"},
+        "audio_id": {"type": "string", "minLength": 1},
+        "split": {"enum": ["development", "calibration", "validation", "test"]},
+        "duration_seconds": {"const": 10.0},
+        "sample_rate": {"const": 16000},
+        "channels": {"const": 1},
+        "audio_path": {"type": "string"},
+        "audio_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reasoning_category": {"enum": ["order", "overlap", "duration", "negation", "mixed_binding"]},
+        "binding_fixture": {"type": ["string", "null"]},
+        "composition": {"$ref": "#/definitions/generation_recipe"},
+        "events": {"type": "array", "items": {"$ref": "#/definitions/event_instance"}},
+        "ground_truth_status": {"type": "string"},
+        "human_review_status": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "class", "distinct_from"],
+      "properties": {
+        "id": {"type": "string"},
+        "class": {"type": "string"},
+        "distinct_from": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "logical_form": {
+      "type": "object",
+      "required": ["schema_version", "type", "intent", "variables", "predicates"],
+      "properties": {
+        "schema_version": {"const": "audioquest.logical_form.v1"},
+        "type": {"const": "conjunction"},
+        "intent": {"type": "string"},
+        "variables": {"type": "array", "items": {"$ref": "#/definitions/variable"}},
+        "predicates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["op"],
+            "properties": {
+              "op": {"enum": ["PRESENT", "ABSENT", "BEFORE", "AFTER", "OVERLAP", "LONGER"]},
+              "class": {"type": "string"},
+              "x": {"type": "string"},
+              "y": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "required": [
+        "schema_version", "query_id", "query_family_id", "audio_id", "split",
+        "corpus_id", "reasoning_category", "variant", "query_text", "logical_form",
+        "ground_truth_source", "human_review_status"
+      ],
+      "properties": {
+        "schema_version": {"const": "audioquest.phase2.schema.v1"},
+        "query_id": {"type": "string"},
+        "query_family_id": {"type": "string"},
+        "audio_id": {"type": "string"},
+        "split": {"enum": ["development", "calibration", "validation", "test"]},
+        "corpus_id": {"type": "string"},
+        "reasoning_category": {"enum": ["order", "overlap", "duration", "negation", "mixed_binding"]},
+        "variant": {"enum": ["original", "paraphrase", "counterfactual"]},
+        "transformation": {"type": "string"},
+        "query_text": {"type": "string", "minLength": 1},
+        "logical_form": {"$ref": "#/definitions/logical_form"},
+        "ground_truth_source": {"type": "string"},
+        "human_review_status": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "relevance_judgment": {
+      "type": "object",
+      "required": [
+        "schema_version", "qrel_id", "query_id", "query_family_id", "audio_id",
+        "corpus_id", "split", "relevance", "witness_assignments", "assignment_count",
+        "evaluation_semantics", "relevance_status", "human_review_status"
+      ],
+      "properties": {
+        "schema_version": {"const": "audioquest.phase2.schema.v1"},
+        "qrel_id": {"type": "string"},
+        "query_id": {"type": "string"},
+        "query_family_id": {"type": "string"},
+        "audio_id": {"type": "string"},
+        "corpus_id": {"type": "string"},
+        "split": {"enum": ["development", "calibration", "validation", "test"]},
+        "relevance": {"enum": [0, 1]},
+        "witness_assignments": {"type": "array", "items": {"type": "object"}},
+        "assignment_count": {"type": "integer", "minimum": 0},
+        "evaluation_semantics": {"const": "RRD_R07_ground_truth_event_intervals"},
+        "relevance_status": {"type": "string"},
+        "human_review_status": {"type": "string"},
+        "counterfactual_not_assumed_negative": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "human_review_queue_item": {
+      "type": "object",
+      "required": ["schema_version", "audio_id", "split", "audio_path", "rubric_version", "required_reviewers", "review_status", "review_records"],
+      "properties": {
+        "schema_version": {"const": "audioquest.phase2.schema.v1"},
+        "audio_id": {"type": "string"},
+        "split": {"enum": ["development", "calibration", "validation", "test"]},
+        "audio_path": {"type": "string"},
+        "rubric_version": {"const": "audioquest.phase2.human_review.v1"},
+        "required_reviewers": {"const": 2},
+        "review_status": {"type": "string"},
+        "review_records": {"type": "array"}
+      },
+      "additionalProperties": true
+    }
+  }
+}
