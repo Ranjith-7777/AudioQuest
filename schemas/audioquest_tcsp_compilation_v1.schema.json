@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_tcsp_compilation_v1.schema.json",
+  "title": "AudioQuest Phase 4C TCSP compilation schema v1",
+  "description": "Text-only variable binding output with an executable logical form only for supported queries.",
+  "type": "object",
+  "required": ["schema_version", "status", "query_text", "entities", "logical_form", "candidate_logical_form", "typed_variables", "binding", "ambiguities", "unsupported_concepts", "provenance"],
+  "properties": {
+    "schema_version": {"const": "audioquest.tcsp.compilation.v1"},
+    "status": {"enum": ["SUPPORTED", "AMBIGUOUS", "UNSUPPORTED"]},
+    "query_id": {"type": "string"},
+    "split": {"enum": ["development", "calibration", "validation", "test"]},
+    "reasoning_category": {"type": "string"},
+    "query_text": {"type": "string", "minLength": 1},
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mention_id", "canonical_class", "surface", "start_char", "end_char", "alias"],
+        "properties": {
+          "mention_id": {"type": "string"},
+          "canonical_class": {"type": "string"},
+          "surface": {"type": "string"},
+          "start_char": {"type": "integer", "minimum": 0},
+          "end_char": {"type": "integer", "minimum": 1},
+          "alias": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "logical_form": {"anyOf": [{"$ref": "#/definitions/logical_form"}, {"type": "null"}]},
+    "candidate_logical_form": {"$ref": "#/definitions/logical_form"},
+    "typed_variables": {"type": "array", "items": {"$ref": "#/definitions/typed_variable"}},
+    "binding": {
+      "type": "object",
+      "required": ["mode", "variable_count", "mention_to_variable", "decisions", "unresolved_references", "default_distinctness", "coreference_resolution"],
+      "properties": {
+        "mode": {"enum": ["coreference", "class_baseline"]},
+        "variable_count": {"type": "integer", "minimum": 0},
+        "mention_to_variable": {"type": "object", "additionalProperties": {"type": "string"}},
+        "decisions": {"type": "array", "items": {"type": "object"}},
+        "unresolved_references": {"type": "array", "items": {"type": "object"}},
+        "default_distinctness": {"type": "string"},
+        "coreference_resolution": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "ambiguities": {"type": "array", "items": {"type": "string"}},
+    "unsupported_concepts": {"type": "array", "items": {"type": "string"}},
+    "provenance": {"type": "object"}
+  },
+  "definitions": {
+    "variable": {
+      "type": "object",
+      "required": ["id", "class", "distinct_from"],
+      "properties": {
+        "id": {"type": "string"},
+        "class": {"type": "string"},
+        "distinct_from": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "predicate": {
+      "type": "object",
+      "required": ["op"],
+      "properties": {
+        "op": {"enum": ["PRESENT", "ABSENT", "BEFORE", "AFTER", "OVERLAP", "LONGER", "REL"]},
+        "class": {"type": "string"},
+        "x": {"type": "string"},
+        "y": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "logical_form": {
+      "type": "object",
+      "required": ["schema_version", "type", "intent", "variables", "predicates"],
+      "properties": {
+        "schema_version": {"const": "audioquest.logical_form.v1"},
+        "type": {"const": "conjunction"},
+        "intent": {"type": "string"},
+        "variables": {"type": "array", "items": {"$ref": "#/definitions/variable"}},
+        "predicates": {"type": "array", "items": {"$ref": "#/definitions/predicate"}}
+      },
+      "additionalProperties": false
+    },
+    "typed_variable": {
+      "type": "object",
+      "required": ["id", "type", "class", "mention_ids", "source_spans", "distinct_from"],
+      "properties": {
+        "id": {"type": "string"},
+        "type": {"const": "event"},
+        "class": {"type": "string"},
+        "mention_ids": {"type": "array", "items": {"type": "string"}},
+        "source_spans": {"type": "array", "items": {"$ref": "#/definitions/span"}},
+        "distinct_from": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "span": {
+      "type": "object",
+      "required": ["start_char", "end_char"],
+      "properties": {
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

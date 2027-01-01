@@ -103,14 +103,14 @@ Run the Phase 4B tests with:
 python -m pytest -q tests/test_phase4b_tcsp.py
 ```
 
-The complete repository test suite passed:
+The initial Phase 4B implementation run reported 39 tests before the independently authored ambiguous-temporal regression was added. The authoritative latest Phase 4B-era complete-suite result is:
 
 ```text
-39 passed in 4.39s
+40 passed in 3.99s
 ```
 
 Local generated prediction and summary files are written under ignored `tmp/phase4b_tcsp/`. They are not repository artifacts and do not contain held-out data.
 
 ## Restrictions and hand-off
 
-This report records diagnostic development results only. The benchmark is not frozen. No audio, acoustic graphs, reference recipes, calibration/validation/test data, model training, SC-P-TSAG, SES or Phase 4C binding was used. The next approved step is Phase 4C variable binding and graph construction after review of these extraction failures.
+This report records diagnostic development results only. The benchmark is not frozen. At the Phase 4B hand-off, no audio, acoustic graphs, reference recipes, calibration/validation/test data, model training, SC-P-TSAG, SES or Phase 4C binding had been used. Phase 4C is now a separate follow-on implementation and does not alter this report's development-only results.
