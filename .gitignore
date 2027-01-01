@@ -22,6 +22,9 @@
 # Local scratch, caches and Python build artifacts.
 /.validation_tmp/
 /tmp/
+/backend_data/
+/backend/storage/
+/backend/*.sqlite3
 __pycache__/
 *.py[cod]
 .pytest_cache/

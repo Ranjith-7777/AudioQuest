@@ -6,7 +6,7 @@ The normative research specification is [RRD v1.0](docs/RRD.pdf). The current re
 
 ## Current status
 
-The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and no final detector calibration, alpha or combined ranking policy has been selected. Phase 6B keeps real frame_mn10 searches in similarity-only fallback mode with `combined_score=null`; the calibrated re-ranking example is synthetic only. Phase 6C is paused while the 40-clip calibration review is prepared.
+The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and no final detector calibration, alpha or combined ranking policy has been selected. Phase 6B keeps real frame_mn10 searches in similarity-only fallback mode with `combined_score=null`; the calibrated re-ranking example is synthetic only. Phase 6C is paused while the 40-clip calibration review is prepared. Phase 8A.1 adds a separate local product backend foundation; it does not run live model inference or replace the research implementations.
 
 Current pilot statistics:
 
@@ -96,6 +96,16 @@ streamlit run streamlit_app.py
 ```
 
 Select `calibration reviewer` for each independent reviewer. Provisional targets and detector proposals remain hidden until two reviews are submitted; see [PHASE_6B_CALIBRATION_READINESS.md](docs/PHASE_6B_CALIBRATION_READINESS.md).
+
+Run the Phase 8A.1 local backend:
+
+```powershell
+python -m pip install -r requirements-backend.txt
+python -m alembic -c backend/alembic.ini upgrade head
+python -m uvicorn backend.main:app --reload
+```
+
+See [PHASE_8A1_REPORT.md](docs/PHASE_8A1_REPORT.md) and the [Claude frontend API guide](docs/CLAUDE_FRONTEND_API_INTEGRATION.md). Product uploads and backend state are isolated from research datasets, review databases and held-out records.
 
 Launch the local human-review dashboard:
 
