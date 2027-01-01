@@ -97,6 +97,8 @@ def test_mapping_is_conservative_for_generic_audio_labels() -> None:
     assert map_audioset_label("Electric toothbrush") == ("Electric_shaver_toothbrush", "heuristic_supported")
     assert map_audioset_label("Water") == (None, "unmapped")
     assert map_audioset_label("Unknown machine") == (None, "unmapped")
+    assert map_audioset_label("Bellow", strict=True) == (None, "unmapped")
+    assert map_audioset_label("Cattle", strict=True) == (None, "unmapped")
 
 
 def test_window_boundaries_and_interval_iou_are_deterministic() -> None:

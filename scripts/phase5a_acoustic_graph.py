@@ -128,12 +128,21 @@ def normalize_label(label: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(label).lower()).strip()
 
 
-def map_audioset_label(label: str) -> tuple[str | None, str]:
+def _contains_label_pattern(normalized_label: str, normalized_pattern: str, strict: bool) -> bool:
+    if not strict:
+        return normalized_pattern in normalized_label
+    label_tokens = normalized_label.split()
+    pattern_tokens = normalized_pattern.split()
+    width = len(pattern_tokens)
+    return any(label_tokens[index : index + width] == pattern_tokens for index in range(max(0, len(label_tokens) - width + 1)))
+
+
+def map_audioset_label(label: str, strict: bool = False) -> tuple[str | None, str]:
     normalized = normalize_label(label)
     matches = [
         class_name
         for class_name, patterns in AUDIOSET_PATTERNS.items()
-        if any(normalize_label(pattern) in normalized for pattern in patterns)
+        if any(_contains_label_pattern(normalized, normalize_label(pattern), strict) for pattern in patterns)
     ]
     if len(matches) == 1:
         return matches[0], "heuristic_supported"
@@ -247,12 +256,12 @@ def infer_window_predictions(
     return {audio_id: sorted(records, key=lambda item: item["window_index"]) for audio_id, records in output.items()}, time.perf_counter() - started
 
 
-def _candidate_windows(window_predictions: Sequence[dict[str, Any]], score_threshold: float) -> dict[str, list[dict[str, Any]]]:
+def _candidate_windows(window_predictions: Sequence[dict[str, Any]], score_threshold: float, mapping_mode: str = "legacy_substring_v1") -> dict[str, list[dict[str, Any]]]:
     by_class: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for window in window_predictions:
         candidates: list[dict[str, Any]] = []
         for label in window.get("top_labels", []):
-            mapped_class, mapping_status = map_audioset_label(label["source_label"])
+            mapped_class, mapping_status = map_audioset_label(label["source_label"], strict=mapping_mode == "strict_token_v1")
             candidate = {
                 "source_label": label["source_label"],
                 "score": float(label["score"]),
@@ -306,6 +315,7 @@ def build_audio_graph(
     by_class = _candidate_windows(
         window_predictions,
         float(config.get("score_threshold", DEFAULT_SCORE_THRESHOLD)),
+        str(config.get("mapping_mode", "legacy_substring_v1")),
     )
     nodes: list[dict[str, Any]] = []
     for class_name in sorted(by_class):
