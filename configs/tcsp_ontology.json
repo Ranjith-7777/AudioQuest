@@ -1,0 +1,29 @@
+{
+  "schema_version": "audioquest.tcsp.ontology.v1",
+  "status": "pilot_10_class_desed_ontology",
+  "canonical_classes": [
+    {
+      "id": "Alarm_bell_ringing",
+      "aliases": ["alarm bell ringing", "alarm bell", "bell ringing"]
+    },
+    {"id": "Blender", "aliases": ["blender"]},
+    {"id": "Cat", "aliases": ["cat"]},
+    {"id": "Dishes", "aliases": ["dishes", "dish"]},
+    {"id": "Dog", "aliases": ["dog"]},
+    {
+      "id": "Electric_shaver_toothbrush",
+      "aliases": ["electric shaver toothbrush", "electric shaver", "electric toothbrush", "toothbrush"]
+    },
+    {"id": "Frying", "aliases": ["frying"]},
+    {"id": "Running_water", "aliases": ["running water", "water running"]},
+    {"id": "Speech", "aliases": ["speech", "human speech", "speaking"]},
+    {"id": "Vacuum_cleaner", "aliases": ["vacuum cleaner", "vacuum"]}
+  ],
+  "operators": ["PRESENT", "ABSENT", "BEFORE", "AFTER", "OVERLAP", "LONGER"],
+  "unsupported_policy": {
+    "disjunction": "unsupported",
+    "more_than_four_positive_variables": "unsupported",
+    "unknown_event_without_any_supported_entity": "unsupported",
+    "ambiguous_scope_or_missing_relation_operand": "ambiguous"
+  }
+}

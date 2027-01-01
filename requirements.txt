@@ -1,7 +1,10 @@
 altair>=5.0
+huggingface-hub>=0.23
 jsonschema>=4.20
 numpy>=1.26
 pandas>=2.0
 pytest>=8.0
 scipy>=1.11
 streamlit>=1.40
+torch>=2.2
+transformers>=4.45

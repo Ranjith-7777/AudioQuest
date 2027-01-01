@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_tcsp_v1.schema.json",
+  "title": "AudioQuest TCSP foundation prediction schema v1",
+  "description": "Text-only parser output. Gold logical forms and model predictions remain separate records.",
+  "type": "object",
+  "required": ["schema_version", "status", "query_text", "entities", "typed_variables", "logical_form", "ambiguities", "unsupported_concepts"],
+  "properties": {
+    "schema_version": {"const": "audioquest.tcsp.prediction.v1"},
+    "status": {"enum": ["SUPPORTED", "AMBIGUOUS", "UNSUPPORTED"]},
+    "query_text": {"type": "string", "minLength": 1},
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mention_id", "canonical_class", "surface", "start_char", "end_char", "alias"],
+        "properties": {
+          "mention_id": {"type": "string"},
+          "canonical_class": {"type": "string"},
+          "surface": {"type": "string"},
+          "start_char": {"type": "integer", "minimum": 0},
+          "end_char": {"type": "integer", "minimum": 1},
+          "alias": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "typed_variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "class", "mention_ids", "source_spans", "distinct_from"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"const": "event"},
+          "class": {"type": "string"},
+          "mention_ids": {"type": "array", "items": {"type": "string"}},
+          "source_spans": {"type": "array", "items": {"type": "object"}},
+          "distinct_from": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "logical_form": {
+      "type": ["object", "null"],
+      "properties": {
+        "schema_version": {"const": "audioquest.logical_form.v1"},
+        "type": {"const": "conjunction"},
+        "intent": {"type": "string"},
+        "variables": {"type": "array"},
+        "predicates": {"type": "array"}
+      },
+      "additionalProperties": false
+    },
+    "surface_operators": {"type": "array", "items": {"type": "object"}},
+    "ambiguities": {"type": "array", "items": {"type": "string"}},
+    "unsupported_concepts": {"type": "array", "items": {"type": "string"}},
+    "normalization": {"type": "object"},
+    "parser": {"type": "object"}
+  },
+  "additionalProperties": false
+}
