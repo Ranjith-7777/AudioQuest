@@ -7,6 +7,7 @@ import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -18,6 +19,8 @@ from backend.config import Settings
 from backend.db import init_schema
 from backend.errors import BackendError
 from backend.schemas import ErrorResponse
+from backend.services.indexing import IndexingService
+from backend.services.model_registry import ModelRegistry
 
 
 logger = logging.getLogger("audioquest.backend")
@@ -40,12 +43,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         settings.storage_root.mkdir(parents=True, exist_ok=True)
+        settings.index_root.mkdir(parents=True, exist_ok=True)
         if settings.auto_create_schema:
             init_schema(settings)
         yield
 
     app = FastAPI(title=settings.app_name, version=__version__, description="AudioQuest product backend foundation; research inference remains separate and calibration-gated.", lifespan=lifespan)
     app.state.settings = settings
+    app.state.model_registry = ModelRegistry(settings)
+    app.state.indexing_service = IndexingService(settings)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Range", "X-Request-ID"],
+        expose_headers=["Accept-Ranges", "Content-Range", "Content-Length", "X-Request-ID"],
+    )
     app.add_middleware(RequestIdMiddleware)
     app.include_router(router, prefix=settings.api_prefix)
 

@@ -15,7 +15,7 @@ def utc_now() -> datetime:
 
 
 def create_index_job(session: Session, audio: AudioRecording) -> IndexingJob:
-    job = IndexingJob(audio_id=audio.id, status="queued", progress_percent=0, message="Queued; model inference is not enabled in Phase 8A.1.")
+    job = IndexingJob(audio_id=audio.id, status="queued", progress_percent=0, message="Queued for local-only product inference. Start the job when ready.")
     session.add(job)
     session.commit()
     session.refresh(job)

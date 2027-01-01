@@ -2,7 +2,7 @@
 
 AudioQuest is a research prototype for compositional text-to-audio retrieval. The project studies queries whose relevance depends on event identity, temporal relations, duration, negation and repeated-event binding rather than category similarity alone.
 
-The normative research specification is [RRD v1.0](docs/RRD.pdf). The current repository checkpoint contains the completed Phase 1 acquisition/validation work, Phase 2 pilot generation and deterministic semantics, Phase 2B human-review application, Phase 2C automated benchmark validation, Phase 3 development baselines, TCSP/SC-P-TSAG foundations, SES, and the Phase 6B development-only retrieval integration.
+The normative research specification is [RRD v1.0](docs/RRD.pdf). The repository contains the research prototype through Phase 6B and a locally runnable Phase 8 product workspace: a FastAPI indexing/search backend and a React + TypeScript frontend for uploaded audio.
 
 ## Current status
 
@@ -39,7 +39,7 @@ tests/                 semantics, review and validation regression tests
 docs/                  RRD, dataset card, phase reports and artifact policy
 ```
 
-Phase 2C produces separate machine-only records under the ignored `datasets/metadata/phase2c_full/` directory, including the full automated report, proposed paraphrase corrections, split-safe qrel views and a blinded human-review queue. Detailed qrels, query files, annotations and review databases are intentionally not published.
+Phase 2C produces separate machine-only records under the ignored `datasets/metadata/phase2c_full/` directory, including the full automated report, proposed paraphrase corrections, split-safe qrel views and a blinded human-review queue. Detailed qrels, query files, annotations and review databases are intentionally not published. Product data lives under ignored `backend_data/` and is never mixed with research datasets.
 
 ## Installation
 
@@ -52,6 +52,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-backend.txt
 ```
 
 The repository does not download datasets automatically. Obtain ESC-50 and DESED from their official sources, place them under the local paths documented in [DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md), and review the license terms before use. Do not commit the downloads or extracted audio.
@@ -102,10 +103,18 @@ Run the Phase 8A.1 local backend:
 ```powershell
 python -m pip install -r requirements-backend.txt
 python -m alembic -c backend/alembic.ini upgrade head
-python -m uvicorn backend.main:app --reload
+python -m uvicorn backend.main:app --reload --port 8000
 ```
 
-See [PHASE_8A1_REPORT.md](docs/PHASE_8A1_REPORT.md) and the [Claude frontend API guide](docs/CLAUDE_FRONTEND_API_INTEGRATION.md). Product uploads and backend state are isolated from research datasets, review databases and held-out records.
+Start the premium local workspace in another PowerShell window:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The Vite development server proxies `/api` to the FastAPI backend. See [LOCAL_DEPLOYMENT_GUIDE.md](docs/LOCAL_DEPLOYMENT_GUIDE.md), [PRODUCT_USER_GUIDE.md](docs/PRODUCT_USER_GUIDE.md) and the [frontend API guide](docs/CLAUDE_FRONTEND_API_INTEGRATION.md). Product uploads and backend state are isolated from research datasets, review databases and held-out records.
 
 Launch the local human-review dashboard:
 
@@ -115,14 +124,42 @@ python -m streamlit run streamlit_app.py
 
 Initial human judgments are intentionally blinded from machine recommendations. Do not expose the test holdout to development or calibration; use the generated split-safe qrel view only for approved tuning work.
 
+## Product architecture
+
+```text
+React/Vite workspace
+  ├─ Search · Library · Inspector · Reasoning · Evidence · Lab · Settings
+  └─ typed fetch client → FastAPI /api/v1
+                         ├─ SQLite locally / PostgreSQL configured
+                         ├─ upload validation + SHA-256 duplicate control
+                         ├─ background index jobs + ignored artifact cache
+                         ├─ CLAP whole/window + AST tags + MiniLM dense
+                         ├─ frame_mn10 predicted event graph
+                         └─ TCSP → point-graph SC-P-TSAG diagnostic → SES abstention
+```
+
+The product uses local cached checkpoints only. Missing checkpoints do not trigger downloads. Structured evidence remains explicitly uncalibrated until D01/D05 calibration and human review are completed; `combined_score` stays `null` and similarity-only ordering is preserved.
+
 ## Research roadmap
 
 - Phase 1 — dataset acquisition, license audit and validation: completed with documented source-availability limitations.
 - Phase 2A — pilot generation, schemas, deterministic logical semantics and provisional qrels: completed.
 - Phase 2B — independent human review, adjudication and benchmark freezing gates: dashboard implemented; human review pending.
 - Phase 2C — deterministic automated validation and AI-assisted audit scaffolding: automated validation completed; no pretrained inference was run.
-- Phase 3 — model implementation and evaluation: not started.
+- Phase 3–6 — development-only retrieval, TCSP, SC-P-TSAG and SES foundations: implemented with provisional, calibration-gated results.
+- Phase 8A.2 — local live inference and indexing: implemented.
+- Phase 8A.3 — intelligent search and reasoning API: implemented with similarity-only fallback when SES cannot calibrate.
+- Phase 8A.4 — backend hardening: implemented for local operation; authentication and public deployment remain out of scope.
+- Phase 8B/8C — premium frontend, full-stack integration, tests and packaging: implemented for local use; final research benchmark remains unfrozen.
 
 ## License and data notice
 
 AudioQuest source code and documentation are provided for research use. Dataset materials remain governed by their original licenses. See [REPOSITORY_ARTIFACT_POLICY.md](docs/REPOSITORY_ARTIFACT_POLICY.md), [DATASET_INVENTORY.md](docs/DATASET_INVENTORY.md) and [DATASET_CARD.md](docs/DATASET_CARD.md) before obtaining or redistributing any data.
+
+## Product limitations
+
+- Human verification and final acoustic calibration are pending.
+- frame_mn10 scores are detector scores, not calibrated probabilities.
+- Live structured reasoning is a point-graph diagnostic; it never treats a missed detector proposal as proof of absence.
+- No user authentication, authorization or public deployment is enabled by default. Keep the service on localhost.
+- Final benchmark metrics, qrels and held-out evaluation records are not exposed through the product API.

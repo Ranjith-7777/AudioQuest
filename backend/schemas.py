@@ -51,6 +51,20 @@ class AudioDetail(AudioSummary):
     events: list[AudioEventResponse] = Field(default_factory=list)
 
 
+class AudioIndexResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    audio_id: str
+    index_status: str
+    description: str
+    tags_json: list[str]
+    model_versions_json: dict[str, Any]
+    error_message: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
 class PageInfo(BaseModel):
     page: int
     page_size: int
@@ -115,5 +129,24 @@ class HealthResponse(BaseModel):
 class ModelReadinessResponse(BaseModel):
     models: list[dict[str, Any]]
     research_inference_enabled: bool
+    product_inference_enabled: bool = False
     calibrated_evidence_available: bool
     note: str
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=10000)
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=25, ge=1, le=100)
+
+
+class SearchResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    schema_version: str
+    status: str
+    query: dict[str, Any]
+    retrieval: dict[str, Any]
+    ranking: dict[str, Any]
+    results: list[dict[str, Any]]
+    provenance: dict[str, Any]

@@ -25,6 +25,11 @@
 /backend_data/
 /backend/storage/
 /backend/*.sqlite3
+
+# Frontend dependencies and build output.
+/frontend/node_modules/
+/frontend/dist/
+npm-debug.log*
 __pycache__/
 *.py[cod]
 .pytest_cache/

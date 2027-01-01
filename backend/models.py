@@ -83,6 +83,30 @@ class AcousticGraph(Base):
     audio: Mapped[AudioRecording] = relationship(back_populates="graphs")
 
 
+class AudioIndexEntry(Base):
+    """Local product index metadata and paths to ignored embedding artifacts."""
+
+    __tablename__ = "audio_index_entries"
+    __table_args__ = (UniqueConstraint("audio_id", name="uq_audio_index_entries_audio"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    audio_id: Mapped[str] = mapped_column(ForeignKey("audio_recordings.id", ondelete="CASCADE"), nullable=False, index=True)
+    index_status: Mapped[str] = mapped_column(String(32), nullable=False, default="partial", index=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="unlabelled audio recording")
+    tags_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    artifact_root: Mapped[str] = mapped_column(Text, nullable=False)
+    clap_embedding_path: Mapped[str | None] = mapped_column(Text)
+    clap_window_path: Mapped[str | None] = mapped_column(Text)
+    window_spans_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
+    minilm_embedding_path: Mapped[str | None] = mapped_column(Text)
+    model_versions_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    error_message: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+    audio: Mapped[AudioRecording] = relationship()
+
+
 class IndexingJob(Base):
     __tablename__ = "indexing_jobs"
 

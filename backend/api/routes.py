@@ -4,22 +4,24 @@ from __future__ import annotations
 
 import math
 import mimetypes
+import shutil
 import uuid
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from backend.audio import persist_upload
 from backend.config import Settings
 from backend.db import get_session
 from backend.errors import DuplicateAudioError, NotFoundError, BackendError
-from backend.models import AudioRecording, IndexingJob, SearchHistory
+from backend.models import AcousticGraph, AudioIndexEntry, AudioRecording, DetectedEvent, IndexingJob, SearchHistory
 from backend.schemas import (
     AudioDetail,
+    AudioIndexResponse,
     AudioListResponse,
     AudioSummary,
     HealthResponse,
@@ -29,6 +31,8 @@ from backend.schemas import (
     PageInfo,
     SearchHistoryCreate,
     SearchHistoryResponse,
+    SearchRequest,
+    SearchResponse,
 )
 from backend.services.jobs import create_index_job, get_job, list_jobs, update_job
 
@@ -64,15 +68,20 @@ def health(request: Request, session: SessionDependency) -> HealthResponse:
 
 
 @router.get("/models/readiness", response_model=ModelReadinessResponse, tags=["system"])
-def model_readiness(session: SessionDependency) -> ModelReadinessResponse:
+def model_readiness(request: Request, session: SessionDependency) -> ModelReadinessResponse:
     from backend.models import ModelConfiguration
 
     rows = list(session.scalars(select(ModelConfiguration).order_by(ModelConfiguration.name)))
+    registry = request.app.state.model_registry
+    models = registry.descriptors()
+    models.extend({"name": row.name, "version": row.version, "status": row.status, "readiness_status": row.readiness_status, "config": row.config_json} for row in rows if row.name not in {item["name"] for item in models})
+    product_ready = any(item["status"] == "ready_local" for item in models)
     return ModelReadinessResponse(
-        models=[{"name": row.name, "version": row.version, "status": row.status, "readiness_status": row.readiness_status, "config": row.config_json} for row in rows],
+        models=models,
         research_inference_enabled=False,
+        product_inference_enabled=product_ready,
         calibrated_evidence_available=False,
-        note="Phase 8A.1 exposes readiness state only. TCSP, SC-P-TSAG and SES abstention behavior remain in the research implementations.",
+        note="Live product inference is exposed through explicit local model readiness and remains calibration-abstaining for structured evidence.",
     )
 
 
@@ -86,6 +95,13 @@ async def upload_audio(request: Request, session: SessionDependency, file: Annot
         if duplicate is not None:
             final_path.unlink(missing_ok=True)
             raise DuplicateAudioError(duplicate.id, metadata.sha256)
+        # A deleted row no longer owns a local object. Remove only that exact
+        # tombstone so the database uniqueness constraint continues to protect
+        # active recordings while allowing a legitimate re-upload.
+        deleted_duplicate = session.scalar(select(AudioRecording).where(AudioRecording.sha256 == metadata.sha256, AudioRecording.status == "deleted"))
+        if deleted_duplicate is not None:
+            session.delete(deleted_duplicate)
+            session.flush()
         audio = AudioRecording(
             original_filename=Path(file.filename or stored_filename).name,
             stored_filename=stored_filename,
@@ -134,6 +150,24 @@ def get_audio_or_404(session: Session, audio_id: str) -> AudioRecording:
 @router.get("/audio/{audio_id}", response_model=AudioDetail, tags=["audio"])
 def get_audio(audio_id: str, session: SessionDependency) -> AudioDetail:
     return AudioDetail.model_validate(get_audio_or_404(session, audio_id))
+
+
+@router.get("/audio/{audio_id}/index", response_model=AudioIndexResponse, tags=["audio"])
+def get_audio_index(audio_id: str, session: SessionDependency) -> AudioIndexResponse:
+    get_audio_or_404(session, audio_id)
+    entry = session.scalar(select(AudioIndexEntry).where(AudioIndexEntry.audio_id == audio_id))
+    if entry is None:
+        raise NotFoundError("audio index", audio_id)
+    return AudioIndexResponse.model_validate(entry)
+
+
+@router.get("/audio/{audio_id}/graph", tags=["audio"])
+def get_audio_graph(audio_id: str, session: SessionDependency) -> dict:
+    get_audio_or_404(session, audio_id)
+    graph = session.scalar(select(AcousticGraph).where(AcousticGraph.audio_id == audio_id, AcousticGraph.graph_kind == "predicted_acoustic_graph").order_by(AcousticGraph.created_at.desc()))
+    if graph is None:
+        raise NotFoundError("predicted acoustic graph", audio_id)
+    return graph.graph_json
 
 
 @router.get("/audio/{audio_id}/content", tags=["audio"])
@@ -186,19 +220,32 @@ def stream_audio(audio_id: str, request: Request, session: SessionDependency):
 @router.delete("/audio/{audio_id}", status_code=204, tags=["audio"])
 def delete_audio(audio_id: str, request: Request, session: SessionDependency) -> None:
     audio = get_audio_or_404(session, audio_id)
+    settings = settings_from_request(request)
     path = Path(audio.storage_path).resolve()
-    root = settings_from_request(request).storage_root.resolve()
+    root = settings.storage_root.resolve()
     if path != root and root not in path.parents:
         raise BackendError("storage_path_invalid", "Stored path is outside the configured local storage root.", status_code=500)
     path.unlink(missing_ok=True)
+    index_entry = session.scalar(select(AudioIndexEntry).where(AudioIndexEntry.audio_id == audio.id))
+    if index_entry is not None:
+        index_root = settings.index_root.resolve()
+        artifact_root = Path(index_entry.artifact_root).resolve()
+        if artifact_root != index_root and index_root not in artifact_root.parents:
+            raise BackendError("index_path_invalid", "Indexed artifacts are outside the configured local index root.", status_code=500)
+        shutil.rmtree(artifact_root, ignore_errors=True)
+        session.delete(index_entry)
+    session.execute(delete(AcousticGraph).where(AcousticGraph.audio_id == audio.id))
+    session.execute(delete(DetectedEvent).where(DetectedEvent.audio_id == audio.id))
     audio.status = "deleted"
     session.commit()
 
 
 @router.post("/audio/{audio_id}/index", response_model=IndexJobResponse, status_code=202, tags=["jobs"])
-def index_audio(audio_id: str, session: SessionDependency) -> IndexJobResponse:
+def index_audio(audio_id: str, request: Request, session: SessionDependency) -> IndexJobResponse:
     audio = get_audio_or_404(session, audio_id)
-    return IndexJobResponse.model_validate(create_index_job(session, audio))
+    job = create_index_job(session, audio)
+    # Queueing and execution are separate so clients can show an honest queued state.
+    return IndexJobResponse.model_validate(job)
 
 
 @router.get("/jobs", response_model=list[IndexJobResponse], tags=["jobs"])
@@ -223,6 +270,24 @@ def update_job_status(job_id: str, payload: IndexJobUpdate, session: SessionDepe
     if job.status in {"succeeded", "failed", "cancelled"} and payload.status not in {job.status}:
         raise BackendError("invalid_job_transition", "A terminal indexing job cannot transition to another status.", status_code=409)
     return IndexJobResponse.model_validate(update_job(session, job, status=payload.status, progress_percent=payload.progress_percent, message=payload.message, error_message=payload.error_message))
+
+
+@router.post("/jobs/{job_id}/run", response_model=IndexJobResponse, status_code=202, tags=["jobs"])
+def run_index_job(job_id: str, request: Request, session: SessionDependency) -> IndexJobResponse:
+    job = get_job(session, job_id)
+    if job is None:
+        raise NotFoundError("indexing job", job_id)
+    if job.status in {"succeeded", "failed", "cancelled"}:
+        return IndexJobResponse.model_validate(job)
+    request.app.state.indexing_service.submit(job_id)
+    return IndexJobResponse.model_validate(job)
+
+
+@router.post("/search", response_model=SearchResponse, tags=["search"])
+def search_audio(payload: SearchRequest, request: Request, session: SessionDependency) -> SearchResponse:
+    from backend.services.search import SearchService
+
+    return SearchResponse.model_validate(SearchService(settings_from_request(request), request.app.state.model_registry).search(session, payload.query, payload.page, payload.page_size))
 
 
 @router.post("/search-history", response_model=SearchHistoryResponse, status_code=201, tags=["search"])

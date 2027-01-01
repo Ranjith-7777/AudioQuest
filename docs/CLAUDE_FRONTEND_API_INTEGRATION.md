@@ -1,6 +1,6 @@
-# Claude frontend integration guide — AudioQuest backend
+# Claude frontend integration guide — AudioQuest product backend
 
-This guide targets the Phase 8A.1 local backend. It is an API contract guide only; no frontend is included in this phase.
+This guide targets the Phase 8 local product backend and the included React/Vite workspace.
 
 ## Start and discover the API
 
@@ -64,11 +64,12 @@ Queue a job only after upload:
 
 ```text
 POST /audio/{audio_id}/index
+POST /jobs/{job_id}/run
 GET /jobs/{job_id}
 GET /jobs?page=1&page_size=25
 ```
 
-The Phase 8A.1 job endpoint records lifecycle state and progress but does not start live model inference. A local worker integration can update the job with:
+`POST /audio/{audio_id}/index` creates a queued job. `POST /jobs/{job_id}/run` starts the bounded local worker and returns immediately; poll the job until it is `succeeded` or `failed`.
 
 ```text
 PATCH /jobs/{job_id}
@@ -103,12 +104,32 @@ The frontend must preserve `ABSTAINED`, `UNKNOWN`, `AMBIGUOUS` and `UNSUPPORTED`
 
 ## Model readiness
 
-`GET /models/readiness` returns registered model configurations and two explicit booleans:
+`GET /models/readiness` returns local checkpoint descriptors and three explicit booleans:
 
 - `research_inference_enabled`;
+- `product_inference_enabled`;
 - `calibrated_evidence_available`.
 
-In Phase 8A.1 both are false by default. The frontend should show a disabled or explanatory state rather than implying that event graphs or SES scores are available.
+`product_inference_enabled` means at least one local product checkpoint is available. It does not mean structured evidence is calibrated. The frontend must preserve the calibration-unavailable state.
+
+## Search
+
+```javascript
+const response = await fetch(`${baseUrl}/search`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ query: "a dog barking before a cat meows", page: 1, page_size: 50 }),
+});
+```
+
+The response uses cached per-recording views when available: `clap_whole`, `clap_window`, `bm25` and `minilm_dense`. RRF uses `k=60` with deterministic audio-ID tie-breaking. Real product acoustic graphs are predicted point graphs. SES is calibration-abstaining, so `ranking.combined_score` and each result's `combined_score` remain `null` unless a future approved calibration makes comparable joint evidence available.
+
+Related inspection endpoints:
+
+```text
+GET /audio/{audio_id}/index
+GET /audio/{audio_id}/graph
+```
 
 ## Error contract
 
@@ -127,4 +148,4 @@ Use `code` for UI behavior and `message` for human-readable text. Do not surface
 
 ## Local-only security boundary
 
-This foundation has no authentication, authorization, rate limiting or malware scanning. Claude should treat it as localhost-only and avoid exposing it through a public listener. Frontend work must not add research dataset browsing, held-out qrel access, or any UI that presents uncalibrated detector scores as probabilities.
+This local product has no authentication, authorization, rate limiting or malware scanning. Treat it as localhost-only and avoid exposing it through a public listener. The frontend must not add research dataset browsing, held-out qrel access, or any UI that presents uncalibrated detector scores as probabilities.

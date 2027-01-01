@@ -82,6 +82,16 @@ def extract_metadata(path: Path, extension: str, file_size_bytes: int, sha256: s
     )
 
 
+def validate_metadata_limits(metadata: AudioMetadata, settings: Settings) -> None:
+    if metadata.duration_seconds is not None and metadata.duration_seconds > settings.max_audio_duration_seconds:
+        raise BackendError(
+            "duration_too_long",
+            f"Audio duration exceeds the {settings.max_audio_duration_seconds:g} second limit.",
+            status_code=413,
+            details={"max_audio_duration_seconds": settings.max_audio_duration_seconds},
+        )
+
+
 def persist_upload(upload: UploadFile, settings: Settings) -> tuple[Path, AudioMetadata, str]:
     extension = safe_extension(upload.filename)
     settings.storage_root.mkdir(parents=True, exist_ok=True)
@@ -101,6 +111,7 @@ def persist_upload(upload: UploadFile, settings: Settings) -> tuple[Path, AudioM
                 destination.write(chunk)
         sha256 = digest.hexdigest()
         metadata = extract_metadata(temp_path, extension, size, sha256)
+        validate_metadata_limits(metadata, settings)
         stored_filename = f"{uuid.uuid4().hex}{extension}"
         final_path = settings.storage_root / stored_filename
         os.replace(temp_path, final_path)

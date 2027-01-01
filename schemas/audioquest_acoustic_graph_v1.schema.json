@@ -9,7 +9,7 @@
     "schema_version": {"const": "audioquest.acoustic_graph.v1"},
     "graph_kind": {"enum": ["predicted_acoustic_graph", "oracle_diagnostic_graph"]},
     "audio_id": {"type": "string", "minLength": 1},
-    "split": {"enum": ["development", "calibration", "validation", "test"]},
+    "split": {"enum": ["development", "calibration", "validation", "test", "product"]},
     "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
     "sample_rate": {"type": "integer", "minimum": 1},
     "nodes": {"type": "array", "items": {"$ref": "#/definitions/event_node"}},
@@ -110,7 +110,7 @@
       "type": "object",
       "required": ["source", "model", "configuration", "reference_annotations_used_as_model_input"],
       "properties": {
-        "source": {"enum": ["raw_development_audio_only", "provisional_annotations_oracle_only"]},
+        "source": {"enum": ["raw_development_audio_only", "raw_product_audio_only", "provisional_annotations_oracle_only"]},
         "model": {"type": ["object", "null"]},
         "configuration": {"type": "object"},
         "reference_annotations_used_as_model_input": {"const": false},
