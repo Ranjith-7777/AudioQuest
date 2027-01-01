@@ -1,0 +1,58 @@
+{
+  "schema_version": "audioquest.scp_tsag_solver.examples.v1",
+  "description": "Independently authored synthetic solver diagnostics; not human-verified benchmark data.",
+  "examples": [
+    {
+      "example_id": "shared_dog_no_single_witness",
+      "purpose": "Independent relation checks must not manufacture a shared dog witness.",
+      "events": [
+        {"event_id": "bell", "event_class": "Alarm_bell_ringing", "start_seconds": 2.0, "end_seconds": 3.0},
+        {"event_id": "dog_early", "event_class": "Dog", "start_seconds": 0.0, "end_seconds": 1.0},
+        {"event_id": "dog_late", "event_class": "Dog", "start_seconds": 4.0, "end_seconds": 5.0},
+        {"event_id": "thunder", "event_class": "Frying", "start_seconds": 4.0, "end_seconds": 5.0}
+      ],
+      "query": {
+        "schema_version": "audioquest.logical_form.v1",
+        "type": "conjunction",
+        "intent": "temporal",
+        "variables": [
+          {"id": "b", "class": "Alarm_bell_ringing", "distinct_from": ["d"]},
+          {"id": "d", "class": "Dog", "distinct_from": ["b"]},
+          {"id": "t", "class": "Frying", "distinct_from": ["b", "d"]}
+        ],
+        "predicates": [{"op": "BEFORE", "x": "b", "y": "d"}, {"op": "BEFORE", "x": "d", "y": "t"}]
+      },
+      "expected": {"exact": false, "independent_constraints": true, "class_level_matching": true, "witness_count": 0}
+    },
+    {
+      "example_id": "distinct_same_class",
+      "purpose": "Distinctness blocks reuse of one acoustic instance.",
+      "events": [{"event_id": "dog_only", "event_class": "Dog", "start_seconds": 1.0, "end_seconds": 2.0}],
+      "query": {
+        "schema_version": "audioquest.logical_form.v1",
+        "type": "conjunction",
+        "intent": "temporal",
+        "variables": [{"id": "d1", "class": "Dog", "distinct_from": ["d2"]}, {"id": "d2", "class": "Dog", "distinct_from": ["d1"]}],
+        "predicates": [{"op": "OVERLAP", "x": "d1", "y": "d2"}]
+      },
+      "expected": {"exact": false, "class_level_matching": true, "witness_count": 0}
+    },
+    {
+      "example_id": "multiple_valid_witnesses",
+      "purpose": "The solver returns all valid existential witnesses rather than an arbitrary one.",
+      "events": [
+        {"event_id": "dog_1", "event_class": "Dog", "start_seconds": 0.0, "end_seconds": 1.0},
+        {"event_id": "dog_2", "event_class": "Dog", "start_seconds": 0.5, "end_seconds": 1.5},
+        {"event_id": "cat", "event_class": "Cat", "start_seconds": 2.0, "end_seconds": 3.0}
+      ],
+      "query": {
+        "schema_version": "audioquest.logical_form.v1",
+        "type": "conjunction",
+        "intent": "temporal",
+        "variables": [{"id": "d", "class": "Dog", "distinct_from": ["c"]}, {"id": "c", "class": "Cat", "distinct_from": ["d"]}],
+        "predicates": [{"op": "BEFORE", "x": "d", "y": "c"}]
+      },
+      "expected": {"exact": true, "witness_count": 2}
+    }
+  ]
+}

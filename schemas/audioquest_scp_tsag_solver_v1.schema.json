@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_scp_tsag_solver_v1.schema.json",
+  "title": "AudioQuest SC-P-TSAG shared-variable solver result schema v1",
+  "type": "object",
+  "required": ["schema_version", "status", "algorithm", "truth", "witness_assignments", "domains", "statistics", "provenance"],
+  "properties": {
+    "schema_version": {"const": "audioquest.scp_tsag.solver.v1"},
+    "status": {"enum": ["SAT", "UNSAT", "UNKNOWN_PRESENCE", "AMBIGUOUS", "UNSUPPORTED"]},
+    "algorithm": {"enum": ["structured_pruning", "exhaustive", "no_structured_pruning", "independent_constraints", "class_level_matching"]},
+    "truth": {"type": ["boolean", "null"]},
+    "witness_assignments": {"type": "array", "items": {"type": "object", "additionalProperties": {"type": "string"}}},
+    "domains": {"$ref": "#/definitions/domains"},
+    "statistics": {"$ref": "#/definitions/statistics"},
+    "provenance": {"$ref": "#/definitions/provenance"}
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "domains": {
+      "type": "object",
+      "required": ["initial", "final"],
+      "properties": {
+        "initial": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "final": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}
+      },
+      "additionalProperties": false
+    },
+    "statistics": {
+      "type": "object",
+      "required": ["runtime_seconds", "candidate_assignments_examined", "pruned_assignments", "variable_order"],
+      "properties": {
+        "runtime_seconds": {"type": "number", "minimum": 0},
+        "candidate_assignments_examined": {"type": "integer", "minimum": 0},
+        "pruned_assignments": {"type": "integer", "minimum": 0},
+        "variable_order": {"type": "array", "items": {"type": "string"}},
+        "arc_consistency_rounds": {"type": "integer", "minimum": 0},
+        "assignment_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["semantics_version", "reference_annotations_used_as_inference_input", "calibration_status"],
+      "properties": {
+        "semantics_version": {"const": "RRD-v1.0-R07"},
+        "reference_annotations_used_as_inference_input": {"const": false},
+        "calibration_status": {"enum": ["calibrated", "oracle_diagnostic", "uncalibrated_point_diagnostic", "synthetic_diagnostic"]},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}
