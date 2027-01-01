@@ -9,7 +9,9 @@ from jsonschema import Draft7Validator
 from scripts.phase4c_tcsp import (
     COMPILATION_SCHEMA_PATH,
     TCSPVariableBinder,
+    _detect_contradictions,
     logical_forms_equivalent,
+    parse_query,
     validate_compilation,
 )
 
@@ -48,10 +50,20 @@ def test_unresolved_pronoun_is_not_guessed() -> None:
 
 
 def test_contradictory_constraints_are_rejected() -> None:
+    # Under RRD default distinctness, repeated bare classes are not silently
+    # merged and therefore do not form a contradiction by themselves.
     compiled = TCSPVariableBinder().compile("A dog is before a cat, and the cat is before the dog.")
-    assert compiled["status"] == "AMBIGUOUS"
-    assert "contradictory_before_cycle" in compiled["ambiguities"]
-    assert compiled["logical_form"] is None
+    assert compiled["status"] == "SUPPORTED"
+    assert len(compiled["typed_variables"]) == 4
+
+    # Once variable identity is explicit, the compiler's contradiction check
+    # rejects the strict BEFORE cycle.
+    assert _detect_contradictions(
+        [
+            {"op": "BEFORE", "x": "v0", "y": "v1"},
+            {"op": "BEFORE", "x": "v1", "y": "v0"},
+        ]
+    ) == ["contradictory_before_cycle"]
 
 
 def test_presence_state_does_not_require_an_event_instance_variable() -> None:
@@ -91,3 +103,12 @@ def test_compilation_schema_and_round_trip_serialization() -> None:
     validate_compilation(compiled, Draft7Validator(schema))
     assert json.loads(json.dumps(compiled, sort_keys=True)) == compiled
     assert compiled["provenance"]["sc_ptsag_interface"] == "audioquest.logical_form.v1"
+
+
+def test_parse_query_interface_returns_executable_or_explicit_status() -> None:
+    supported = parse_query("A dog is before a cat.")
+    ambiguous = parse_query("A dog is before a cat, and that event is after a blender.")
+    assert supported["logical_form"]["schema_version"] == "audioquest.logical_form.v1"
+    assert supported["status"] == "SUPPORTED"
+    assert ambiguous["status"] == "AMBIGUOUS"
+    assert ambiguous["logical_form"] is None

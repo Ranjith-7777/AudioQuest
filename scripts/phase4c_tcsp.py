@@ -121,12 +121,17 @@ def _class_groups(
     for mention_id in positive_ids:
         by_class[mentions[mention_id]["canonical_class"]].append(mention_id)
 
-    if mode == "class_baseline":
+    if mode in {"class_baseline", "legacy_bare_coreference"}:
         for class_name, ids in by_class.items():
-            for mention_id in ids[1:]:
-                union_find.union(ids[0], mention_id)
-            if len(ids) > 1:
-                decisions.append({"class": class_name, "mention_ids": ids, "basis": "naive_class_level_binding"})
+            if mode == "class_baseline" or not any(_has_distinct_marker(query_text, mentions[mention_id]["start_char"]) for mention_id in ids):
+                for mention_id in ids[1:]:
+                    union_find.union(ids[0], mention_id)
+                if len(ids) > 1:
+                    decisions.append({
+                        "class": class_name,
+                        "mention_ids": ids,
+                        "basis": "naive_class_level_binding" if mode == "class_baseline" else "legacy_bare_coreference",
+                    })
         return union_find, decisions, unresolved
 
     for class_name, ids in by_class.items():
@@ -139,7 +144,7 @@ def _class_groups(
         for mention_id in ids:
             if mention_id == anchor or mention_id in distinct_ids:
                 continue
-            if _has_same_marker(query_text, mentions[mention_id]["start_char"]) or not distinct_ids:
+            if _has_same_marker(query_text, mentions[mention_id]["start_char"]):
                 union_find.union(anchor, mention_id)
                 decisions.append({
                     "class": class_name,
@@ -299,12 +304,12 @@ def _compile_candidate(prediction: dict[str, Any], query_text: str, mode: str) -
 class TCSPVariableBinder:
     """Compile Phase 4B text constraints into an SC-P-TSAG-compatible LF."""
 
-    def __init__(self, ontology_path: Path = ONTOLOGY_PATH) -> None:
-        self.extractor = LinguisticConstraintExtractor(ontology_path)
+    def __init__(self, ontology_path: Path = ONTOLOGY_PATH, extractor: LinguisticConstraintExtractor | None = None) -> None:
+        self.extractor = extractor or LinguisticConstraintExtractor(ontology_path)
 
     def compile(self, query_text: str, mode: str = "coreference") -> dict[str, Any]:
-        if mode not in {"coreference", "class_baseline"}:
-            raise ValueError("mode must be 'coreference' or 'class_baseline'")
+        if mode not in {"coreference", "class_baseline", "legacy_bare_coreference"}:
+            raise ValueError("mode must be 'coreference', 'class_baseline' or 'legacy_bare_coreference'")
         prediction = self.extractor.parse(query_text)
         logical_form, details = _compile_candidate(prediction, query_text, mode)
         return {
@@ -327,6 +332,12 @@ class TCSPVariableBinder:
                 "sc_ptsag_interface": "audioquest.logical_form.v1",
             },
         }
+
+
+def parse_query(query_text: str, binder: TCSPVariableBinder | None = None) -> dict[str, Any]:
+    """Stable text-to-logical-form interface for the future inference layer."""
+
+    return (binder or TCSPVariableBinder()).compile(query_text, mode="coreference")
 
 
 def _canonical_form(logical_form: dict[str, Any] | None) -> str:

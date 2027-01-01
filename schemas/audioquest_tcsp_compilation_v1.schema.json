@@ -35,7 +35,7 @@
       "type": "object",
       "required": ["mode", "variable_count", "mention_to_variable", "decisions", "unresolved_references", "default_distinctness", "coreference_resolution"],
       "properties": {
-        "mode": {"enum": ["coreference", "class_baseline"]},
+        "mode": {"enum": ["coreference", "class_baseline", "legacy_bare_coreference"]},
         "variable_count": {"type": "integer", "minimum": 0},
         "mention_to_variable": {"type": "object", "additionalProperties": {"type": "string"}},
         "decisions": {"type": "array", "items": {"type": "object"}},

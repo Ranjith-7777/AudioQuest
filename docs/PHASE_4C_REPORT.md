@@ -27,7 +27,7 @@ The compiler is implemented in [`scripts/phase4c_tcsp.py`](../scripts/phase4c_tc
 The output contains:
 
 - typed variables with mention IDs, spans and symmetric `distinct_from` lists;
-- conservative shared-variable resolution for `same dog`, repeated bare class mentions in a conjunction and equivalent supported textual references;
+- conservative shared-variable resolution for explicit `same dog`/`that dog` references;
 - explicit distinct handling for `another`, `different`, `second`, `separate` and `two` markers;
 - unresolved reference records for pronoun-only or event-only anaphora;
 - canonical `audioquest.logical_form.v1` output for supported queries;
@@ -36,6 +36,8 @@ The output contains:
 - provenance identifying the future `parse_query(text)->logical_form/status` interface.
 
 `PRESENT` and `ABSENT` are treated as RRD clip-level class-state predicates. Equivalence comparison ignores unreferenced legacy variables attached to those predicates because they do not affect the executable graph. This is a semantic comparison normalization, not a modification of provisional ground truth.
+
+Historical note: the original Phase 4C run used permissive bare-class coreference. The Phase 4D RRD audit identified that behavior as inconsistent with default distinctness. The current compiler defaults to strict distinctness; `legacy_bare_coreference` is retained only to reproduce the historical Phase 4C result.
 
 The naive baseline binds every surface mention of the same canonical class to one variable, regardless of explicit distinct markers.
 
