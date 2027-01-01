@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_tcsp_constraints_v1.schema.json",
+  "title": "AudioQuest TCSP Phase 4B constraint extraction schema v1",
+  "description": "Text-only linguistic constraint extraction. Gold logical forms are evaluation-only records.",
+  "type": "object",
+  "required": ["schema_version", "status", "query_text", "entities", "constraints", "typed_variables", "logical_form", "ambiguities", "unsupported_concepts", "variable_binding", "normalization", "parser"],
+  "properties": {
+    "schema_version": {"const": "audioquest.tcsp.constraints.v1"},
+    "status": {"enum": ["SUPPORTED", "AMBIGUOUS", "UNSUPPORTED"]},
+    "query_text": {"type": "string", "minLength": 1},
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mention_id", "canonical_class", "surface", "start_char", "end_char", "alias"],
+        "properties": {
+          "mention_id": {"type": "string"},
+          "canonical_class": {"type": "string"},
+          "surface": {"type": "string"},
+          "start_char": {"type": "integer", "minimum": 0},
+          "end_char": {"type": "integer", "minimum": 1},
+          "alias": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["constraint_id", "surface_operator", "canonical_operator", "arguments", "canonical_arguments", "directionality", "canonical_directionality", "negated", "negation_scope", "cue_span", "source_span"],
+        "properties": {
+          "constraint_id": {"type": "string"},
+          "surface_operator": {"enum": ["PRESENT", "ABSENT", "BEFORE", "AFTER", "OVERLAP", "LONGER"]},
+          "canonical_operator": {"enum": ["PRESENT", "ABSENT", "BEFORE", "OVERLAP", "LONGER"]},
+          "arguments": {"type": "object"},
+          "canonical_arguments": {"type": "object"},
+          "directionality": {"type": "string"},
+          "canonical_directionality": {"type": "string"},
+          "negated": {"type": "boolean"},
+          "negation_scope": {"type": ["string", "null"]},
+          "cue_span": {"$ref": "#/definitions/span"},
+          "source_span": {"$ref": "#/definitions/span"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "typed_variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "class", "mention_ids", "source_spans", "distinct_from"],
+        "properties": {
+          "id": {"type": "string"},
+          "type": {"const": "event"},
+          "class": {"type": "string"},
+          "mention_ids": {"type": "array", "items": {"type": "string"}},
+          "source_spans": {"type": "array", "items": {"$ref": "#/definitions/span"}},
+          "distinct_from": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "logical_form": {
+      "type": ["object", "null"],
+      "properties": {
+        "schema_version": {"const": "audioquest.logical_form.v1"},
+        "type": {"const": "conjunction"},
+        "intent": {"type": "string"},
+        "variables": {"type": "array"},
+        "predicates": {"type": "array"}
+      },
+      "additionalProperties": false
+    },
+    "ambiguities": {"type": "array", "items": {"type": "string"}},
+    "unsupported_concepts": {"type": "array", "items": {"type": "string"}},
+    "variable_binding": {"type": "object"},
+    "normalization": {"type": "object"},
+    "parser": {"type": "object"}
+  },
+  "definitions": {
+    "span": {
+      "type": "object",
+      "required": ["start_char", "end_char"],
+      "properties": {
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
