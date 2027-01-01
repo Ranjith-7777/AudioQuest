@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_calibration_queue_v1.schema.json",
+  "title": "AudioQuest calibration review queue schema v1",
+  "description": "Calibration-only queue. It contains no human judgments; machine/provisional fields are hidden from initial reviewers by the dashboard policy.",
+  "type": "object",
+  "required": ["schema_version", "audio_id", "split", "audio_path", "required_reviewers", "review_records", "initial_judgments_blinded", "blind_policy", "presence_classes", "independent_observation_slots", "target_event_slots", "detector_proposals", "detector_proposal_status"],
+  "properties": {
+    "schema_version": {"const": "audioquest.calibration.queue.v1"},
+    "audio_id": {"type": "string"},
+    "split": {"const": "calibration"},
+    "audio_path": {"type": "string"},
+    "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "sample_rate": {"type": "integer", "minimum": 1},
+    "reasoning_category": {"type": "string"},
+    "required_reviewers": {"const": 2},
+    "review_status": {"type": "string"},
+    "review_records": {"type": "array", "maxItems": 0},
+    "initial_judgments_blinded": {"const": true},
+    "blind_policy": {"type": "object", "required": ["machine_recommendations_hidden_until", "waveform_event_overlays_hidden_initially", "reviewer_can_see_provisional_target_slots", "reviewer_can_see_detector_proposals"], "properties": {"machine_recommendations_hidden_until": {"const": "two_independent_submissions"}, "waveform_event_overlays_hidden_initially": {"const": true}, "reviewer_can_see_provisional_target_slots": {"const": false}, "reviewer_can_see_detector_proposals": {"const": false}}, "additionalProperties": true},
+    "presence_classes": {"type": "array", "items": {"type": "string"}, "minItems": 10, "maxItems": 10},
+    "independent_observation_slots": {"type": "integer", "minimum": 1},
+    "target_event_slots": {"type": "array"},
+    "detector_proposals": {"type": "array"},
+    "detector_proposal_status": {"enum": ["not_available_for_calibration", "available_explicit_calibration_artifact"]},
+    "source_provenance": {"type": "object"}
+  },
+  "additionalProperties": true
+}

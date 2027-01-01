@@ -6,7 +6,7 @@ The normative research specification is [RRD v1.0](docs/RRD.pdf). The current re
 
 ## Current status
 
-The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and no final detector calibration, alpha or combined ranking policy has been selected. Phase 6B keeps real frame_mn10 searches in similarity-only fallback mode with `combined_score=null`; the calibrated re-ranking example is synthetic only. Phase 6C has not started.
+The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and no final detector calibration, alpha or combined ranking policy has been selected. Phase 6B keeps real frame_mn10 searches in similarity-only fallback mode with `combined_score=null`; the calibrated re-ranking example is synthetic only. Phase 6C is paused while the 40-clip calibration review is prepared.
 
 Current pilot statistics:
 
@@ -86,6 +86,16 @@ python -m pytest -q tests
 ```
 
 The integration reads only the 100 development clips and 300 development queries. It does not download models or rerun model inference. See [PHASE_6B_REPORT.md](docs/PHASE_6B_REPORT.md) for the measured fallback coverage and limitations.
+
+Prepare the isolated D01/D05 calibration review queue:
+
+```powershell
+python scripts\phase6b_calibration_detector.py
+python scripts\phase6b_calibration.py prepare --detector-proposals datasets\metadata\phase6b_calibration\detector_proposals\frame_mn10_calibration_raw_proposals.jsonl
+streamlit run streamlit_app.py
+```
+
+Select `calibration reviewer` for each independent reviewer. Provisional targets and detector proposals remain hidden until two reviews are submitted; see [PHASE_6B_CALIBRATION_READINESS.md](docs/PHASE_6B_CALIBRATION_READINESS.md).
 
 Launch the local human-review dashboard:
 
