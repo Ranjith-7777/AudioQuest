@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_ses_v1.schema.json",
+  "title": "AudioQuest Semantic Evidence Signature schema v1",
+  "description": "Versioned SES evidence record. Calibrated probabilities are never fabricated for abstaining detector graphs.",
+  "type": "object",
+  "required": ["schema_version", "status", "E", "R", "B", "J", "C", "U", "fallback"],
+  "properties": {
+    "schema_version": {"const": "audioquest.ses.v1"},
+    "status": {"enum": ["EXECUTED", "ABSTAINED", "AMBIGUOUS", "UNSUPPORTED", "INVALID_EVIDENCE"]},
+    "query_id": {"type": ["string", "null"]},
+    "audio_id": {"type": ["string", "null"]},
+    "E": {"$ref": "#/definitions/evidence"},
+    "R": {"$ref": "#/definitions/relation"},
+    "B": {"$ref": "#/definitions/binding"},
+    "J": {"$ref": "#/definitions/joint"},
+    "C": {"$ref": "#/definitions/counterfactual"},
+    "U": {"$ref": "#/definitions/uncertainty"},
+    "fallback": {"type": ["object", "null"]},
+    "ranking_input": {"type": ["object", "null"]}
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "evidence": {
+      "type": "object",
+      "required": ["status", "class_state_probabilities"],
+      "properties": {
+        "status": {"enum": ["available", "unknown", "not_applicable"]},
+        "class_state_probabilities": {"type": "object", "additionalProperties": {"type": "object", "required": ["present", "absent", "unknown_worlds"], "properties": {"present": {"$ref": "#/definitions/probability"}, "absent": {"$ref": "#/definitions/probability"}, "unknown_worlds": {"type": "integer", "minimum": 0}}, "additionalProperties": false}}
+      },
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "required": ["status", "constraints"],
+      "properties": {
+        "status": {"enum": ["available", "unknown", "not_applicable"]},
+        "constraints": {"type": "array", "items": {"type": "object", "required": ["predicate_index", "operator", "marginal_probability", "context_probability", "contextual_probability", "constraint_gap"], "properties": {"predicate_index": {"type": "integer", "minimum": 0}, "operator": {"type": "string"}, "marginal_probability": {"$ref": "#/definitions/probability"}, "context_probability": {"$ref": "#/definitions/probability"}, "contextual_probability": {"$ref": "#/definitions/probability"}, "constraint_gap": {"$ref": "#/definitions/probability"}}, "additionalProperties": false}}
+      },
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "required": ["status", "relaxed_probability", "original_probability", "binding_gap"],
+      "properties": {
+        "status": {"enum": ["available", "unknown", "not_applicable"]},
+        "relaxed_probability": {"$ref": "#/definitions/probability"},
+        "original_probability": {"$ref": "#/definitions/probability"},
+        "binding_gap": {"$ref": "#/definitions/probability"}
+      },
+      "additionalProperties": false
+    },
+    "joint": {
+      "type": "object",
+      "required": ["status", "probability", "mc_standard_error", "world_count"],
+      "properties": {
+        "status": {"enum": ["available", "unknown", "not_applicable"]},
+        "probability": {"$ref": "#/definitions/probability"},
+        "mc_standard_error": {"type": ["number", "null"], "minimum": 0},
+        "world_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "counterfactual": {
+      "type": "object",
+      "required": ["status", "recording_state_probabilities", "assignment_state_nonexclusive", "no_context"],
+      "properties": {
+        "status": {"enum": ["available", "unknown", "not_applicable"]},
+        "recording_state_probabilities": {"type": ["object", "null"]},
+        "assignment_state_nonexclusive": {"type": "boolean"},
+        "no_context": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["status", "world_count", "seed", "mc_standard_error", "calibration_id", "detector_source", "limitations"],
+      "properties": {
+        "status": {"enum": ["calibrated", "uncalibrated_abstention", "synthetic_diagnostic", "oracle_diagnostic"]},
+        "world_count": {"type": "integer", "minimum": 0},
+        "seed": {"type": ["integer", "null"]},
+        "mc_standard_error": {"type": ["number", "null"], "minimum": 0},
+        "calibration_id": {"type": ["string", "null"]},
+        "detector_source": {"type": "string"},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

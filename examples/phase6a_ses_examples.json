@@ -1,0 +1,13 @@
+{
+  "schema_version": "audioquest.ses.examples.v1",
+  "description": "Independently authored synthetic SES fixtures; not human-verified benchmark data.",
+  "worlds": [
+    {"schema_version": "audioquest.probabilistic_world.v1", "world_index": 0, "events": [{"event_id": "dog", "event_class": "Dog", "start_seconds": 0.0, "end_seconds": 1.0}, {"event_id": "cat", "event_class": "Cat", "start_seconds": 2.0, "end_seconds": 3.0}], "class_presence": {"Dog": true, "Cat": true, "Speech": false}, "presence_complete": true, "calibration_status": "synthetic_diagnostic"},
+    {"schema_version": "audioquest.probabilistic_world.v1", "world_index": 1, "events": [{"event_id": "dog", "event_class": "Dog", "start_seconds": 0.0, "end_seconds": 1.0}, {"event_id": "cat", "event_class": "Cat", "start_seconds": 0.5, "end_seconds": 1.5}], "class_presence": {"Dog": true, "Cat": true, "Speech": false}, "presence_complete": true, "calibration_status": "synthetic_diagnostic"},
+    {"schema_version": "audioquest.probabilistic_world.v1", "world_index": 2, "events": [{"event_id": "dog", "event_class": "Dog", "start_seconds": 2.0, "end_seconds": 3.0}, {"event_id": "cat", "event_class": "Cat", "start_seconds": 0.0, "end_seconds": 1.0}], "class_presence": {"Dog": true, "Cat": true, "Speech": false}, "presence_complete": true, "calibration_status": "synthetic_diagnostic"},
+    {"schema_version": "audioquest.probabilistic_world.v1", "world_index": 3, "events": [{"event_id": "cat", "event_class": "Cat", "start_seconds": 0.0, "end_seconds": 1.0}], "class_presence": {"Dog": false, "Cat": true, "Speech": false}, "presence_complete": true, "calibration_status": "synthetic_diagnostic"}
+  ],
+  "query": {"schema_version": "audioquest.logical_form.v1", "type": "conjunction", "intent": "temporal", "variables": [{"id": "d", "class": "Dog", "distinct_from": ["c"]}, {"id": "c", "class": "Cat", "distinct_from": ["d"]}], "predicates": [{"op": "BEFORE", "x": "d", "y": "c"}, {"op": "ABSENT", "class": "Speech"}]},
+  "contradictory_query": {"schema_version": "audioquest.logical_form.v1", "type": "conjunction", "intent": "contradictory", "variables": [], "predicates": [{"op": "PRESENT", "class": "Dog"}, {"op": "ABSENT", "class": "Dog"}]},
+  "expected": {"joint_probability": 0.25, "constraint_gap_before": 0.5, "constraint_gap_absent": 0.0, "mc_standard_error": 0.21650635094610965}
+}
