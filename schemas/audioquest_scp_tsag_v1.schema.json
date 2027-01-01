@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_scp_tsag_v1.schema.json",
+  "title": "AudioQuest SC-P-TSAG result schema v1",
+  "description": "Uncertainty-aware temporal-semantic graph execution. Uncalibrated detector outputs are explicitly abstaining diagnostics.",
+  "type": "object",
+  "required": ["schema_version", "status", "audio_id", "query_id", "provenance", "sampling", "result"],
+  "properties": {
+    "schema_version": {"const": "audioquest.scp_tsag.v1"},
+    "status": {"enum": ["EXECUTED", "CALIBRATION_UNAVAILABLE", "UNSUPPORTED", "AMBIGUOUS"]},
+    "audio_id": {"type": "string", "minLength": 1},
+    "query_id": {"type": "string", "minLength": 1},
+    "provenance": {"$ref": "#/definitions/provenance"},
+    "sampling": {"$ref": "#/definitions/sampling"},
+    "result": {"$ref": "#/definitions/result"}
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "provenance": {
+      "type": "object",
+      "required": ["detector_source", "reference_annotations_used_as_inference_input", "calibration_status", "semantics_version"],
+      "properties": {
+        "detector_source": {"type": "string"},
+        "reference_annotations_used_as_inference_input": {"const": false},
+        "calibration_status": {"enum": ["calibrated", "uncalibrated_abstention", "synthetic_diagnostic", "oracle_diagnostic"]},
+        "semantics_version": {"const": "RRD-v1.0-R07"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "sampling": {
+      "type": "object",
+      "required": ["method", "world_count", "seed", "invalid_draw_policy"],
+      "properties": {
+        "method": {"enum": ["monte_carlo_shared_worlds", "hard_point_diagnostic", "not_run"]},
+        "world_count": {"type": "integer", "minimum": 0},
+        "seed": {"type": ["integer", "null"]},
+        "invalid_draw_policy": {"const": "reject_and_fail_if_no_valid_draw"},
+        "boundary_sampling": {"type": "string"},
+        "shared_world_for_all_constraints": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "required": ["joint_probability", "mc_standard_error", "unknown_presence_worlds", "witness_policy"],
+      "properties": {
+        "joint_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "mc_standard_error": {"type": ["number", "null"], "minimum": 0},
+        "unknown_presence_worlds": {"type": "integer", "minimum": 0},
+        "witness_policy": {"const": "existential_assignment_over_existing_event_ids"},
+        "constraint_gaps": {"type": "object"},
+        "binding_gap": {"type": ["number", "null"], "minimum": 0},
+        "contextual_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "reason": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

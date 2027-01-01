@@ -1,0 +1,81 @@
+{
+  "schema_version": "audioquest.scp_tsag.examples.v1",
+  "description": "Independently authored numerical SC-P-TSAG diagnostics; synthetic and not human-verified benchmark data.",
+  "examples": [
+    {
+      "example_id": "strict_endpoint_and_duration_edges",
+      "kind": "hard_relation_edges",
+      "events": [
+        {"event_id": "a", "event_class": "Dog", "start_seconds": 0.0, "end_seconds": 1.0},
+        {"event_id": "b", "event_class": "Cat", "start_seconds": 1.0, "end_seconds": 2.0},
+        {"event_id": "c", "event_class": "Speech", "start_seconds": 0.5, "end_seconds": 1.5},
+        {"event_id": "d", "event_class": "Alarm_bell_ringing", "start_seconds": 2.0, "end_seconds": 3.0}
+      ],
+      "expected": {
+        "BEFORE(a,b)": false,
+        "OVERLAP(a,b)": false,
+        "OVERLAP(a,c)": true,
+        "BEFORE(b,a)": false,
+        "AFTER(b,a)": false,
+        "LONGER(a,b)": false,
+        "LONGER(d,a)": false
+      }
+    },
+    {
+      "example_id": "shared_world_dependence",
+      "kind": "joint_vs_independent",
+      "worlds": [
+        {"events": [
+          {"event_id": "bell", "event_class": "Alarm_bell_ringing", "start_seconds": 0.0, "end_seconds": 1.0},
+          {"event_id": "dog", "event_class": "Dog", "start_seconds": 2.0, "end_seconds": 3.0},
+          {"event_id": "cat", "event_class": "Cat", "start_seconds": 0.5, "end_seconds": 0.8}
+        ]},
+        {"events": [
+          {"event_id": "bell", "event_class": "Alarm_bell_ringing", "start_seconds": 0.0, "end_seconds": 1.0},
+          {"event_id": "dog", "event_class": "Dog", "start_seconds": 0.5, "end_seconds": 0.8},
+          {"event_id": "cat", "event_class": "Cat", "start_seconds": 2.0, "end_seconds": 3.0}
+        ]},
+        {"events": [
+          {"event_id": "bell", "event_class": "Alarm_bell_ringing", "start_seconds": 0.0, "end_seconds": 1.0},
+          {"event_id": "dog", "event_class": "Dog", "start_seconds": 2.0, "end_seconds": 3.0},
+          {"event_id": "cat", "event_class": "Cat", "start_seconds": 2.0, "end_seconds": 3.0}
+        ]}
+      ],
+      "query": {
+        "schema_version": "audioquest.logical_form.v1",
+        "type": "conjunction",
+        "intent": "temporal",
+        "variables": [
+          {"id": "b", "class": "Alarm_bell_ringing", "distinct_from": ["d", "c"]},
+          {"id": "d", "class": "Dog", "distinct_from": ["b", "c"]},
+          {"id": "c", "class": "Cat", "distinct_from": ["b", "d"]}
+        ],
+        "predicates": [
+          {"op": "BEFORE", "x": "b", "y": "d"},
+          {"op": "BEFORE", "x": "b", "y": "c"}
+        ]
+      },
+      "expected_joint_probability": 0.3333333333333333,
+      "incorrect_independent_product": 0.4444444444444444
+    },
+    {
+      "example_id": "paired_boundary_residuals",
+      "kind": "synthetic_uncertainty",
+      "graph": {
+        "duration_seconds": 10.0,
+        "presence_state": {"status": "calibrated", "residual_presence_probability_by_class": {"Dog": 0.0, "Cat": 0.0}},
+        "nodes": [
+          {"event_id": "dog-1", "event_class": "Dog", "start_seconds": 1.0, "end_seconds": 2.0, "existence": {"probability": 1.0, "calibrated": true}, "identity": {"distribution": [{"class": "Dog", "probability": 1.0}], "calibrated": true}, "boundary": {"calibrated": true, "paired_residuals": [{"onset_seconds": -0.1, "offset_seconds": -0.1}, {"onset_seconds": 0.1, "offset_seconds": 0.1}], "distribution_id": "synthetic_paired_v1"}},
+          {"event_id": "cat-1", "event_class": "Cat", "start_seconds": 2.1, "end_seconds": 3.0, "existence": {"probability": 1.0, "calibrated": true}, "identity": {"distribution": [{"class": "Cat", "probability": 1.0}], "calibrated": true}, "boundary": {"calibrated": true, "paired_residuals": [{"onset_seconds": -0.1, "offset_seconds": -0.1}, {"onset_seconds": 0.1, "offset_seconds": 0.1}], "distribution_id": "synthetic_paired_v1"}}
+        ]
+      },
+      "query": {
+        "schema_version": "audioquest.logical_form.v1",
+        "type": "conjunction",
+        "intent": "temporal",
+        "variables": [{"id": "d", "class": "Dog", "distinct_from": ["c"]}, {"id": "c", "class": "Cat", "distinct_from": ["d"]}],
+        "predicates": [{"op": "BEFORE", "x": "d", "y": "c"}]
+      }
+    }
+  ]
+}
