@@ -2,11 +2,11 @@
 
 AudioQuest is a research prototype for compositional text-to-audio retrieval. The project studies queries whose relevance depends on event identity, temporal relations, duration, negation and repeated-event binding rather than category similarity alone.
 
-The normative research specification is [RRD v1.0](docs/RRD.pdf). The current repository checkpoint contains the completed Phase 1 acquisition/validation work, Phase 2 pilot generation and deterministic semantics, the Phase 2B human-review application, and Phase 2C automated benchmark validation.
+The normative research specification is [RRD v1.0](docs/RRD.pdf). The current repository checkpoint contains the completed Phase 1 acquisition/validation work, Phase 2 pilot generation and deterministic semantics, Phase 2B human-review application, Phase 2C automated benchmark validation, Phase 3 development baselines, TCSP/SC-P-TSAG foundations, SES, and the Phase 6B development-only retrieval integration.
 
 ## Current status
 
-The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and Phase 3 has not started. The proposed CLAP retrieval, TCSP parser, SC-P-TSAG inference and SES/ranking algorithms are not implemented in this repository.
+The benchmark is provisional. Human verification and adjudication are pending, qrels are not frozen, and no final detector calibration, alpha or combined ranking policy has been selected. Phase 6B keeps real frame_mn10 searches in similarity-only fallback mode with `combined_score=null`; the calibrated re-ranking example is synthetic only. Phase 6C has not started.
 
 Current pilot statistics:
 
@@ -77,6 +77,15 @@ Run full deterministic Phase 2C validation locally:
 ```powershell
 python scripts\phase2c_validate.py --clips 200
 ```
+
+Run the development-only Phase 6B integration using cached Phase 3 rankings:
+
+```powershell
+python scripts\phase6b_integration.py
+python -m pytest -q tests
+```
+
+The integration reads only the 100 development clips and 300 development queries. It does not download models or rerun model inference. See [PHASE_6B_REPORT.md](docs/PHASE_6B_REPORT.md) for the measured fallback coverage and limitations.
 
 Launch the local human-review dashboard:
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_search_v1.schema.json",
+  "title": "AudioQuest end-to-end search record schema v1",
+  "description": "Development-only search result. Null combined scores mean SES abstention, never zero evidence.",
+  "type": "object",
+  "required": ["schema_version", "status", "query", "retrieval", "ranking", "results", "provenance"],
+  "properties": {
+    "schema_version": {"const": "audioquest.search.v1"},
+    "status": {"enum": ["OK", "AMBIGUOUS", "UNSUPPORTED", "MISSING_RANKINGS", "INVALID_REQUEST"]},
+    "query": {"type": "object", "required": ["query_id", "query_text", "parser_status", "logical_form", "ambiguities", "unsupported_concepts"], "properties": {"query_id": {"type": ["string", "null"]}, "query_text": {"type": "string"}, "parser_status": {"type": "string"}, "logical_form": {"type": ["object", "null"]}, "ambiguities": {"type": "array"}, "unsupported_concepts": {"type": "array"}}, "additionalProperties": true},
+    "retrieval": {"type": "object", "required": ["schema_version", "views", "candidate_budget_per_view", "rrf_k", "candidate_count", "cache_only"], "properties": {"schema_version": {"const": "audioquest.phase3c.rrf.v1"}, "views": {"type": "array", "items": {"type": "string"}}, "candidate_budget_per_view": {"type": "integer", "minimum": 1}, "rrf_k": {"type": "integer", "minimum": 1}, "candidate_count": {"type": "integer", "minimum": 0}, "cache_only": {"const": true}}, "additionalProperties": true},
+    "ranking": {"type": "object", "required": ["mode", "combined_score", "alpha", "alpha_status", "fallback_reason", "baseline_preserved", "calibrated_candidate_count"], "properties": {"mode": {"enum": ["similarity_only_fallback", "ses_combined", "no_results"]}, "combined_score": {"enum": ["available", null]}, "alpha": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "alpha_status": {"type": "string"}, "fallback_reason": {"type": ["string", "null"]}, "baseline_preserved": {"type": "boolean"}, "calibrated_candidate_count": {"type": "integer", "minimum": 0}}, "additionalProperties": true},
+    "results": {"type": "array", "items": {"type": "object", "required": ["rank", "audio_id", "retrieval_score", "baseline_rank", "combined_score", "reasoning_status", "ses_status", "ses", "explanation"], "properties": {"rank": {"type": "integer", "minimum": 1}, "audio_id": {"type": "string"}, "retrieval_score": {"type": "number"}, "baseline_rank": {"type": "integer", "minimum": 1}, "combined_score": {"type": ["number", "null"]}, "reasoning_status": {"type": "string"}, "ses_status": {"type": "string"}, "ses": {"type": "object"}, "explanation": {"type": "object"}}, "additionalProperties": true}},
+    "provenance": {"type": "object", "required": ["created_at", "split", "tcsp_reference_logical_form_used_as_input", "acoustic_reference_annotations_used_as_input", "detector_source", "calibration_status", "latency_ms"], "properties": {"created_at": {"type": "string"}, "split": {"const": "development"}, "tcsp_reference_logical_form_used_as_input": {"const": false}, "acoustic_reference_annotations_used_as_input": {"const": false}, "detector_source": {"type": "string"}, "calibration_status": {"type": "string"}, "latency_ms": {"type": "number", "minimum": 0}}, "additionalProperties": true}
+  },
+  "additionalProperties": false
+}
