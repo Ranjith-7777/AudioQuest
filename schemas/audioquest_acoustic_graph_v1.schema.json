@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://audioquest.local/schema/audioquest_acoustic_graph_v1.schema.json",
+  "title": "AudioQuest predicted acoustic event graph schema v1",
+  "description": "Versioned predicted event graph. Oracle graphs are separate diagnostic records and are never model inputs.",
+  "type": "object",
+  "required": ["schema_version", "graph_kind", "audio_id", "split", "duration_seconds", "sample_rate", "nodes", "presence_state", "provenance"],
+  "properties": {
+    "schema_version": {"const": "audioquest.acoustic_graph.v1"},
+    "graph_kind": {"enum": ["predicted_acoustic_graph", "oracle_diagnostic_graph"]},
+    "audio_id": {"type": "string", "minLength": 1},
+    "split": {"enum": ["development", "calibration", "validation", "test"]},
+    "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "sample_rate": {"type": "integer", "minimum": 1},
+    "nodes": {"type": "array", "items": {"$ref": "#/definitions/event_node"}},
+    "presence_state": {"$ref": "#/definitions/presence_state"},
+    "provenance": {"$ref": "#/definitions/provenance"}
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "event_node": {
+      "type": "object",
+      "required": ["event_id", "event_class", "source_label", "start_seconds", "end_seconds", "duration_seconds", "confidence", "uncertainty", "source"],
+      "properties": {
+        "event_id": {"type": "string", "minLength": 1},
+        "event_class": {"type": "string", "minLength": 1},
+        "source_label": {"type": "string", "minLength": 1},
+        "candidate_labels": {"type": "array", "items": {"$ref": "#/definitions/candidate_label"}},
+        "start_seconds": {"type": "number", "minimum": 0},
+        "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "raw_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "window_support": {"type": "array", "items": {"$ref": "#/definitions/window_support"}},
+        "uncertainty": {"$ref": "#/definitions/uncertainty"},
+        "source": {"enum": ["pretrained_ast_raw_audio_window", "provisional_annotation_oracle"]}
+      },
+      "additionalProperties": false
+    },
+    "candidate_label": {
+      "type": "object",
+      "required": ["source_label", "score", "mapped_class", "mapping_status"],
+      "properties": {
+        "source_label": {"type": "string"},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "mapped_class": {"type": ["string", "null"]},
+        "mapping_status": {"enum": ["heuristic_supported", "unmapped", "ambiguous"]}
+      },
+      "additionalProperties": false
+    },
+    "window_support": {
+      "type": "object",
+      "required": ["window_index", "start_seconds", "end_seconds", "score"],
+      "properties": {
+        "window_index": {"type": "integer", "minimum": 0},
+        "start_seconds": {"type": "number", "minimum": 0},
+        "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "score": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": ["identity", "boundary", "existence"],
+      "properties": {
+        "identity": {
+          "type": "object",
+          "required": ["status", "candidate_count"],
+          "properties": {
+            "status": {"enum": ["mapped_heuristically", "ambiguous_mapping", "unmapped"]},
+            "candidate_count": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "boundary": {
+          "type": "object",
+          "required": ["status", "onset_uncertainty_seconds", "offset_uncertainty_seconds"],
+          "properties": {
+            "status": {"enum": ["window_limited_uncalibrated", "oracle_exact_provisional"]},
+            "onset_uncertainty_seconds": {"type": ["number", "null"], "minimum": 0},
+            "offset_uncertainty_seconds": {"type": ["number", "null"], "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "existence": {
+          "type": "object",
+          "required": ["status", "probability", "raw_score"],
+          "properties": {
+            "status": {"enum": ["uncalibrated_detector_score", "oracle_provisional_presence"]},
+            "probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "raw_score": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "presence_state": {
+      "type": "object",
+      "required": ["status", "detector_failure_is_not_absence", "reason"],
+      "properties": {
+        "status": {"enum": ["deferred_D01", "oracle_provisional", "not_applicable"]},
+        "detector_failure_is_not_absence": {"const": true},
+        "reason": {"type": "string"},
+        "class_states": {"type": "object", "additionalProperties": {"enum": ["unknown", "present_provisional", "absent_provisional"]}}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source", "model", "configuration", "reference_annotations_used_as_model_input"],
+      "properties": {
+        "source": {"enum": ["raw_development_audio_only", "provisional_annotations_oracle_only"]},
+        "model": {"type": ["object", "null"]},
+        "configuration": {"type": "object"},
+        "reference_annotations_used_as_model_input": {"const": false},
+        "generation_seed": {"type": ["integer", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}
